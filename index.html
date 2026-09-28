@@ -166,36 +166,36 @@
 
                     <!-- 四半期 (Q1:1-3月, Q2:4-6月, Q3:7-9月, Q4:10-12月) カード -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-                        <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-3.5 space-y-2">
+                        <div onclick="openQuarterDetails('Q1')" class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-3.5 space-y-2 cursor-pointer hover:bg-slate-700 transition shadow hover:shadow-lg group">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-indigo-300">Q1 (1月〜3月)</span>
+                                <span class="text-xs font-bold text-indigo-300 group-hover:text-indigo-200 transition">Q1 (1月〜3月) <i class="fa-solid fa-up-right-from-square ml-1 opacity-50 text-[10px]"></i></span>
                                 <span id="dash-q1-percent" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-700 text-emerald-400">0%</span>
                             </div>
                             <div class="text-lg font-bold text-white" id="dash-q1-actual">¥0</div>
                             <div class="text-[11px] text-slate-400">目標: <span id="dash-q1-target">¥0</span></div>
                         </div>
 
-                        <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-3.5 space-y-2">
+                        <div onclick="openQuarterDetails('Q2')" class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-3.5 space-y-2 cursor-pointer hover:bg-slate-700 transition shadow hover:shadow-lg group">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-indigo-300">Q2 (4月〜6月)</span>
+                                <span class="text-xs font-bold text-indigo-300 group-hover:text-indigo-200 transition">Q2 (4月〜6月) <i class="fa-solid fa-up-right-from-square ml-1 opacity-50 text-[10px]"></i></span>
                                 <span id="dash-q2-percent" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-700 text-emerald-400">0%</span>
                             </div>
                             <div class="text-lg font-bold text-white" id="dash-q2-actual">¥0</div>
                             <div class="text-[11px] text-slate-400">目標: <span id="dash-q2-target">¥0</span></div>
                         </div>
 
-                        <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-3.5 space-y-2">
+                        <div onclick="openQuarterDetails('Q3')" class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-3.5 space-y-2 cursor-pointer hover:bg-slate-700 transition shadow hover:shadow-lg group">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-indigo-300">Q3 (7月〜9月)</span>
+                                <span class="text-xs font-bold text-indigo-300 group-hover:text-indigo-200 transition">Q3 (7月〜9月) <i class="fa-solid fa-up-right-from-square ml-1 opacity-50 text-[10px]"></i></span>
                                 <span id="dash-q3-percent" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-700 text-emerald-400">0%</span>
                             </div>
                             <div class="text-lg font-bold text-white" id="dash-q3-actual">¥0</div>
                             <div class="text-[11px] text-slate-400">目標: <span id="dash-q3-target">¥0</span></div>
                         </div>
 
-                        <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-3.5 space-y-2">
+                        <div onclick="openQuarterDetails('Q4')" class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-3.5 space-y-2 cursor-pointer hover:bg-slate-700 transition shadow hover:shadow-lg group">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-indigo-300">Q4 (10月〜12月)</span>
+                                <span class="text-xs font-bold text-indigo-300 group-hover:text-indigo-200 transition">Q4 (10月〜12月) <i class="fa-solid fa-up-right-from-square ml-1 opacity-50 text-[10px]"></i></span>
                                 <span id="dash-q4-percent" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-slate-700 text-emerald-400">0%</span>
                             </div>
                             <div class="text-lg font-bold text-white" id="dash-q4-actual">¥0</div>
@@ -975,6 +975,51 @@
         </div>
     </div>
 
+    <!-- 四半期 売上構成内訳 モーダル -->
+    <div id="quarter-details-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-slate-800 to-slate-900 text-white shrink-0">
+                <div class="flex items-center space-x-3">
+                    <i class="fa-solid fa-chart-pie text-indigo-400 text-xl"></i>
+                    <h3 id="qd-modal-title" class="text-base sm:text-lg font-bold tracking-wide">QX 売上構成内訳</h3>
+                </div>
+                <button onclick="closeQuarterDetails()" class="text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-slate-700 text-xl transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="p-0 sm:p-4 overflow-y-auto flex-1 bg-slate-50">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden m-2 sm:m-0">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[700px]">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="p-3 text-center w-12">No.</th>
+                                    <th class="p-3 w-24">計上月</th>
+                                    <th class="p-3">工事案件名</th>
+                                    <th class="p-3 text-right w-36">計上金額</th>
+                                    <th class="p-3 text-center w-24">利益率</th>
+                                </tr>
+                            </thead>
+                            <tbody id="qd-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- JSで動的生成 -->
+                            </tbody>
+                            <tfoot id="qd-table-foot" class="bg-slate-50 border-t-2 border-slate-200 font-bold text-slate-800">
+                                <!-- 合計行 -->
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-200 flex justify-end bg-white shrink-0">
+                <button onclick="closeQuarterDetails()" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-semibold shadow-md transition">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ポップアップ通知トースト -->
     <div id="toast-notification" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl z-50 flex items-center space-x-3 hidden transition-all transform translate-y-2">
         <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
@@ -1246,6 +1291,130 @@
         function closeMobileSidebar() {
             document.getElementById('sidebar').classList.add('-translate-x-full');
             document.getElementById('sidebar-backdrop').classList.add('hidden');
+        }
+
+        function openQuarterDetails(quarter) {
+            const modal = document.getElementById('quarter-details-modal');
+            const titleObj = {
+                'Q1': 'Q1 (1月〜3月) 売上構成内訳',
+                'Q2': 'Q2 (4月〜6月) 売上構成内訳',
+                'Q3': 'Q3 (7月〜9月) 売上構成内訳',
+                'Q4': 'Q4 (10月〜12月) 売上構成内訳'
+            };
+            document.getElementById('qd-modal-title').textContent = titleObj[quarter];
+
+            const activeProjs = projects.filter(p => p.rank !== '没');
+            const abActiveProjs = activeProjs.filter(p => p.rank === 'A' || p.rank === 'B' || p.rank === '完了');
+            
+            const details = [];
+            
+            abActiveProjs.forEach(p => {
+                const rankBadgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-black ${p.rank === 'A' ? 'bg-rose-100 text-rose-700' : p.rank === 'B' ? 'bg-amber-100 text-amber-700' : 'bg-teal-100 text-teal-800'}">${p.rank}</span>`;
+                
+                if (p.salesRecognitions && p.salesRecognitions.length > 0) {
+                    p.salesRecognitions.forEach(sr => {
+                        const amt = Number(sr.amount) || 0;
+                        if (!sr.month || amt === 0) return;
+                        const month = parseInt(sr.month.split('-')[1], 10);
+                        
+                        let targetQ = '';
+                        if (month >= 1 && month <= 3) targetQ = 'Q1';
+                        else if (month >= 4 && month <= 6) targetQ = 'Q2';
+                        else if (month >= 7 && month <= 9) targetQ = 'Q3';
+                        else if (month >= 10 && month <= 12) targetQ = 'Q4';
+                        
+                        if (targetQ === quarter) {
+                            details.push({
+                                month: sr.month,
+                                projectName: p.projectName,
+                                rankHtml: rankBadgeHtml,
+                                amount: amt,
+                                profitRate: p.profitRate || 0
+                            });
+                        }
+                    });
+                } else {
+                    const amt = Number(p.amount) || 0;
+                    if (amt === 0) return;
+                    
+                    const refDateStr = p.endDate || p.startDate || p.contractDate;
+                    if (refDateStr) {
+                        const month = new Date(refDateStr).getMonth() + 1;
+                        let targetQ = '';
+                        if (month >= 1 && month <= 3) targetQ = 'Q1';
+                        else if (month >= 4 && month <= 6) targetQ = 'Q2';
+                        else if (month >= 7 && month <= 9) targetQ = 'Q3';
+                        else targetQ = 'Q4';
+                        
+                        if (targetQ === quarter) {
+                            details.push({
+                                month: refDateStr.slice(0, 7),
+                                projectName: p.projectName,
+                                rankHtml: rankBadgeHtml,
+                                amount: amt,
+                                profitRate: p.profitRate || 0
+                            });
+                        }
+                    } else if (quarter === 'Q1') {
+                        // 日付未設定の場合はダッシュボードの集計仕様に合わせQ1として扱う
+                        details.push({
+                            month: '未設定',
+                            projectName: p.projectName,
+                            rankHtml: rankBadgeHtml,
+                            amount: amt,
+                            profitRate: p.profitRate || 0
+                        });
+                    }
+                }
+            });
+
+            // 月の昇順、同月なら金額の降順でソート
+            details.sort((a, b) => {
+                if (a.month === '未設定') return 1;
+                if (b.month === '未設定') return -1;
+                if (a.month < b.month) return -1;
+                if (a.month > b.month) return 1;
+                return b.amount - a.amount;
+            });
+
+            const tbody = document.getElementById('qd-table-body');
+            let totalAmount = 0;
+
+            if (details.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-semibold">この四半期に計上されている案件はありません</td></tr>`;
+            } else {
+                tbody.innerHTML = details.map((d, idx) => {
+                    totalAmount += d.amount;
+                    return `
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="p-3 text-center text-slate-400 font-bold">${idx + 1}</td>
+                            <td class="p-3 font-medium text-slate-600">${d.month === '未設定' ? '未設定' : d.month.replace('-', '年') + '月'}</td>
+                            <td class="p-3">
+                                <div class="flex items-center space-x-2">
+                                    ${d.rankHtml}
+                                    <span class="font-bold text-slate-800">${escapeHtml(d.projectName)}</span>
+                                </div>
+                            </td>
+                            <td class="p-3 text-right font-extrabold text-slate-800">¥${d.amount.toLocaleString()}</td>
+                            <td class="p-3 text-center font-semibold text-emerald-600">${d.profitRate}%</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('qd-table-foot').innerHTML = `
+                <tr>
+                    <td colspan="3" class="p-3 text-right text-sm">四半期 合計計上額</td>
+                    <td class="p-3 text-right font-black text-indigo-700 text-base">¥${totalAmount.toLocaleString()}</td>
+                    <td class="p-3"></td>
+                </tr>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeQuarterDetails() {
+            document.getElementById('quarter-details-modal').classList.add('hidden');
         }
 
         function switchTab(tabName) {
