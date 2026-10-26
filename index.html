@@ -30,8 +30,8 @@
         #gantt-chart-container {
             overflow-x: auto;
             overflow-y: visible;
-            padding-top: 2rem; /* 年月ラベル用に余白を広く */
-            padding-bottom: 1.75rem; /* 入金日アイコンおよびラベルの表示余白 */
+            padding-top: 0.5rem; /* 2段ヘッダー導入に伴い最適化 */
+            padding-bottom: 1.5rem; /* 入金日アイコンおよびラベルの表示余白 */
         }
     </style>
 </head>
@@ -1825,151 +1825,202 @@
             maxTime += 14 * 24 * 60 * 60 * 1000;
             const totalDuration = maxTime - minTime;
 
-            // --- 月ごとのグリッド線を計算 (すべてローカル午前0時で統一) ---
-            const monthMarkers = [];
+            // --- 月ごとのブロック & 年ブロックを計算 (ローカル午前0時で統一) ---
+            const months = [];
             let curDate = new Date(minTime);
-            let current = new Date(curDate.getFullYear(), curDate.getMonth(), 1, 0, 0, 0, 0);
+            let mStart = new Date(curDate.getFullYear(), curDate.getMonth(), 1, 0, 0, 0, 0);
 
-            while (current.getTime() <= maxTime) {
-                const t = current.getTime();
-                const leftPct = ((t - minTime) / totalDuration) * 100;
-                monthMarkers.push({
+            while (mStart.getTime() <= maxTime) {
+                const nextMonth = new Date(mStart.getFullYear(), mStart.getMonth() + 1, 1, 0, 0, 0, 0);
+                const leftPct = ((mStart.getTime() - minTime) / totalDuration) * 100;
+                const rightPct = ((nextMonth.getTime() - minTime) / totalDuration) * 100;
+
+                months.push({
+                    year: mStart.getFullYear(),
+                    month: mStart.getMonth() + 1,
+                    startTime: mStart.getTime(),
+                    endTime: nextMonth.getTime(),
                     left: leftPct,
-                    label: `${current.getFullYear()}年${current.getMonth() + 1}月`
+                    width: rightPct - leftPct
                 });
-                current.setMonth(current.getMonth() + 1);
+
+                mStart = nextMonth;
             }
 
+            // 年ごとの集約ブロックを算出
+            const years = [];
+            let curYear = null;
+            months.forEach(m => {
+                if (!curYear || curYear.year !== m.year) {
+                    curYear = {
+                        year: m.year,
+                        left: m.left,
+                        right: m.left + m.width
+                    };
+                    years.push(curYear);
+                } else {
+                    curYear.right = m.left + m.width;
+                }
+            });
+            years.forEach(y => {
+                y.width = y.right - y.left;
+            });
+
+            // 月数に応じた最小幅を動的に算出し、文字の重なり・潰れを防止
+            const chartMinWidth = Math.max(900, months.length * 70);
+
             container.innerHTML = `
-                <div class="relative min-w-[800px] pt-6 pb-4">
+                <div class="relative select-none" style="min-width: ${chartMinWidth}px;">
                     
-                    <!-- 背景グリッド（年月線） -->
-                    <div class="absolute inset-0 top-6 bottom-0 z-0 pointer-events-none">
-                        ${monthMarkers.map(m => {
-                            if (m.left < -2 || m.left > 102) return '';
-                            const labelStyle = m.left < 2 ? 'left: 0;' : m.left > 98 ? 'right: 0;' : 'transform: translateX(-50%);';
-                            return `
-                                <div class="absolute top-0 bottom-0 border-l-2 border-slate-200/70 border-dashed" style="left: ${m.left}%;">
-                                    <span class="absolute -top-6 text-[11px] font-bold text-slate-400 whitespace-nowrap bg-white/80 px-1 rounded" style="${labelStyle}">
-                                        ${m.label}
+                    <!-- 2段ヘッダー（上段：西暦年数 / 下段：各月表示） -->
+                    <div class="border border-slate-200 rounded-t-xl overflow-hidden shadow-sm bg-white">
+                        <!-- 上段: 西暦年バー (｜ 2026年 ｜ 2027年 ｜) -->
+                        <div class="relative w-full h-8 bg-slate-100 border-b border-slate-200 flex">
+                            ${years.map(y => `
+                                <div class="absolute top-0 bottom-0 flex items-center justify-center font-extrabold text-xs text-slate-800 border-r-2 border-slate-300 bg-slate-200/50"
+                                     style="left: ${y.left}%; width: ${y.width}%;">
+                                    <span class="truncate px-2 tracking-wider flex items-center space-x-1.5">
+                                        <span class="text-slate-400 font-normal">|</span>
+                                        <span>${y.year}年</span>
+                                        <span class="text-slate-400 font-normal">|</span>
                                     </span>
                                 </div>
-                            `;
-                        }).join('')}
+                            `).join('')}
+                        </div>
+
+                        <!-- 下段: 月バー (1月｜2月｜3月｜...) -->
+                        <div class="relative w-full h-7 bg-slate-50">
+                            ${months.map(m => `
+                                <div class="absolute top-0 bottom-0 flex items-center justify-center font-bold text-xs text-slate-600 border-r border-slate-200/90"
+                                     style="left: ${m.left}%; width: ${m.width}%;">
+                                    <span>${m.month}月</span>
+                                </div>
+                            `).join('')}
+                        </div>
                     </div>
 
-                    <!-- ガントチャートの各バー -->
-                    <div class="relative z-10 space-y-5">
-                        ${abProjects.map(p => {
-                            const sTime = parseLocalDate(p.startDate);
-                            const eTime = parseLocalDate(p.endDate);
-                            const cTime = p.contractDate ? parseLocalDate(p.contractDate) : null;
-                            const dTime = p.designDate ? parseLocalDate(p.designDate) : null;
-
-                            if (!sTime || !eTime) return '';
-
-                            const constLeftPct = ((sTime - minTime) / totalDuration) * 100;
-                            let constWidthPct = ((eTime - sTime) / totalDuration) * 100;
-                            if (constWidthPct < 1.5) constWidthPct = 1.5;
-                            
-                            const daysDiff = Math.ceil((eTime - sTime) / (1000 * 60 * 60 * 24));
-                            const rankBadge = p.rank === 'A' ? 'bg-rose-100 text-rose-700' : p.rank === 'B' ? 'bg-amber-100 text-amber-700' : 'bg-teal-100 text-teal-800';
-
-                            const contractMarkerLeft = cTime ? ((cTime - minTime) / totalDuration) * 100 : null;
-                            const endMarkerLeft = ((eTime - minTime) / totalDuration) * 100;
-
-                            // 入金日マーカーの計算（正確なパーセンテージ）
-                            const paymentMarkers = (p.paymentDates || []).filter(pay => pay.date).map(pay => {
-                                const pt = parseLocalDate(pay.date);
-                                if (!pt) return null;
-                                return {
-                                    left: ((pt - minTime) / totalDuration) * 100,
-                                    date: pay.date,
-                                    amount: pay.amount,
-                                    note: pay.note
-                                };
-                            }).filter(Boolean);
-
-                            // 設計フェーズバー（青）の構築
-                            let designBarHtml = '';
-                            if (dTime && dTime <= sTime) {
-                                const designLeftPct = ((dTime - minTime) / totalDuration) * 100;
-                                let designWidthPct = ((sTime - dTime) / totalDuration) * 100;
-                                if (designWidthPct < 1.5) designWidthPct = 1.5;
-                                const designDays = Math.ceil((sTime - dTime) / (1000 * 60 * 60 * 24));
-                                designBarHtml = `
-                                    <div class="absolute top-1 bottom-1 bg-blue-500 text-white rounded-l-md text-[11px] font-bold flex items-center justify-center px-1 shadow-sm truncate z-10 hover:bg-blue-600 transition"
-                                         style="left: ${designLeftPct}%; width: ${designWidthPct}%; border-right: 1px solid rgba(255,255,255,0.3);" title="設計期間: ${designDays}日">
-                                        設計 ${designDays}日
+                    <!-- チャート本体エリア -->
+                    <div class="relative border-x border-b border-slate-200 rounded-b-xl bg-white p-4 pt-5 pb-6">
+                        
+                        <!-- 背景グリッド（各月の境界破線・1月の年区切りは実線で強調） -->
+                        <div class="absolute inset-0 top-0 bottom-0 pointer-events-none z-0">
+                            ${months.map(m => {
+                                const isYearStart = m.month === 1;
+                                return `
+                                    <div class="absolute top-0 bottom-0 ${isYearStart ? 'border-l-2 border-slate-300' : 'border-l border-slate-200/70 border-dashed'}"
+                                         style="left: ${m.left}%;">
                                     </div>
                                 `;
-                            }
+                            }).join('')}
+                        </div>
 
-                            // 施工フェーズバー（緑/青緑）の構築
-                            const constructionBarHtml = `
-                                <div class="absolute top-1 bottom-1 ${p.rank === '完了' ? 'bg-teal-600' : 'bg-emerald-500'} text-white ${dTime && dTime <= sTime ? 'rounded-r-md' : 'rounded-md'} text-[11px] font-bold flex items-center justify-center px-2 shadow-sm truncate z-20 hover:opacity-90 transition"
-                                     style="left: ${constLeftPct}%; width: ${constWidthPct}%;" title="工期: ${daysDiff}日">
-                                    工期 ${daysDiff}日 ${p.rank === '完了' ? '(完)' : ''}
-                                </div>
-                            `;
+                        <!-- ガントチャートの各バー -->
+                        <div class="relative z-10 space-y-5">
+                            ${abProjects.map(p => {
+                                const sTime = parseLocalDate(p.startDate);
+                                const eTime = parseLocalDate(p.endDate);
+                                const cTime = p.contractDate ? parseLocalDate(p.contractDate) : null;
+                                const dTime = p.designDate ? parseLocalDate(p.designDate) : null;
 
-                            return `
-                                <div class="space-y-1 group">
-                                    <div class="flex items-center justify-between text-xs mb-0.5">
-                                        <div class="flex items-center space-x-2">
-                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${rankBadge}">${p.rank}</span>
-                                            <button onclick="openProjectModal('${p.id}')" class="font-bold text-slate-800 hover:text-indigo-600 transition underline-offset-2 hover:underline truncate max-w-[200px] sm:max-w-[300px]">
-                                                ${escapeHtml(p.projectName)}
-                                            </button>
-                                            ${p.budgetUrl ? `
-                                                <a href="${escapeHtml(p.budgetUrl)}" target="_blank" rel="noopener noreferrer" class="ml-1 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded border border-slate-300 transition flex items-center gap-1" title="実行予算書を開く">
-                                                    <i class="fa-solid fa-file-excel"></i> 予算書
-                                                </a>
-                                            ` : ''}
+                                const constLeftPct = ((sTime - minTime) / totalDuration) * 100;
+                                const constWidthPct = Math.max(((eTime - sTime) / totalDuration) * 100, 0.5);
+                                const constDays = Math.max(1, Math.round((eTime - sTime) / (1000 * 60 * 60 * 24)));
+
+                                let designBarHtml = '';
+                                if (dTime && dTime < sTime) {
+                                    const dLeftPct = ((dTime - minTime) / totalDuration) * 100;
+                                    const dWidthPct = Math.max(((sTime - dTime) / totalDuration) * 100, 0.5);
+                                    const dDays = Math.max(1, Math.round((sTime - dTime) / (1000 * 60 * 60 * 24)));
+                                    designBarHtml = `
+                                        <div class="absolute top-1 bottom-1 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-l-md z-10 flex items-center px-2 text-[10px] font-bold text-white shadow-sm overflow-hidden"
+                                             style="left: ${dLeftPct}%; width: ${dWidthPct}%;"
+                                             title="設計期間: ${p.designDate} 〜 ${p.startDate} (${dDays}日)">
+                                            <span class="truncate">設計 ${dDays}日</span>
                                         </div>
+                                    `;
+                                }
+
+                                const constructionBarHtml = `
+                                    <div class="absolute top-1 bottom-1 bg-gradient-to-r from-emerald-500 to-teal-600 ${dTime && dTime < sTime ? 'rounded-r-md' : 'rounded-md'} z-10 flex items-center px-2 text-[10px] font-bold text-white shadow-sm overflow-hidden"
+                                         style="left: ${constLeftPct}%; width: ${constWidthPct}%;"
+                                         title="工期: ${p.startDate} 〜 ${p.endDate} (${constDays}日)">
+                                        <span class="truncate">工期 ${constDays}日</span>
                                     </div>
-                                    <div class="relative h-7 bg-slate-100 rounded-md border border-slate-200">
-                                        
-                                        <!-- 設計バー & 施工バー -->
-                                        ${designBarHtml}
-                                        ${constructionBarHtml}
+                                `;
 
-                                        <!-- 契約日マーカー (契) -->
-                                        ${contractMarkerLeft !== null ? `
-                                            <div class="absolute top-0 bottom-0 w-0.5 bg-amber-400 z-20 pointer-events-none" style="left: ${contractMarkerLeft}%;"></div>
-                                            <div class="absolute -top-1.5 w-4 h-4 bg-amber-500 rounded-full border-2 border-white shadow-sm z-30 flex items-center justify-center text-white text-[8px] font-black cursor-help" style="left: calc(${contractMarkerLeft}% - 8px);" title="契約日: ${p.contractDate}">
-                                                契
-                                                <span class="absolute -top-4 text-[9px] font-bold text-amber-700 bg-amber-50 px-1 rounded-sm border border-amber-200 shadow-sm opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">契約: ${p.contractDate}</span>
+                                const contractMarkerLeft = cTime ? ((cTime - minTime) / totalDuration) * 100 : null;
+                                const endMarkerLeft = ((eTime - minTime) / totalDuration) * 100;
+
+                                const paymentMarkers = (p.paymentDates || []).map(pay => {
+                                    if (!pay.date) return null;
+                                    const pt = parseLocalDate(pay.date);
+                                    if (!pt) return null;
+                                    return {
+                                        ...pay,
+                                        left: ((pt - minTime) / totalDuration) * 100
+                                    };
+                                }).filter(Boolean);
+
+                                const rankBadge = p.rank === 'A' ? 'bg-rose-100 text-rose-700' : p.rank === 'B' ? 'bg-amber-100 text-amber-700' : 'bg-teal-100 text-teal-800';
+
+                                return `
+                                    <div class="space-y-1.5 group">
+                                        <div class="flex items-center justify-between text-xs">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${rankBadge}">${p.rank}</span>
+                                                <button onclick="openProjectModal('${p.id}')" class="font-bold text-slate-800 hover:text-indigo-600 transition underline-offset-2 hover:underline truncate max-w-[200px] sm:max-w-[300px]">
+                                                    ${escapeHtml(p.projectName)}
+                                                </button>
+                                                ${p.budgetUrl ? `
+                                                    <a href="${escapeHtml(p.budgetUrl)}" target="_blank" rel="noopener noreferrer" class="ml-1 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded border border-slate-300 transition flex items-center gap-1" title="実行予算書を開く">
+                                                        <i class="fa-solid fa-file-excel"></i> 予算書
+                                                    </a>
+                                                ` : ''}
                                             </div>
-                                        ` : ''}
-                                        
-                                        <!-- 引渡(完)マーカー -->
-                                        <div class="absolute top-0 bottom-0 w-0.5 bg-teal-600/60 z-20 pointer-events-none" style="left: ${endMarkerLeft}%;"></div>
-                                        <div class="absolute -top-1.5 w-4 h-4 bg-teal-600 rounded-full border-2 border-white shadow-sm z-30 flex items-center justify-center text-white cursor-help" style="left: calc(${endMarkerLeft}% - 8px);" title="引渡日: ${p.endDate}">
-                                            <i class="fa-solid fa-check text-[8px]"></i>
-                                            <span class="absolute -top-4 text-[9px] font-bold text-teal-700 bg-teal-50 px-1 rounded-sm border border-teal-200 shadow-sm opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">引渡: ${p.endDate}</span>
                                         </div>
-
-                                        <!-- 入金日マーカー (￥) -->
-                                        ${paymentMarkers.map(pay => `
-                                            <!-- 入金日の垂直ガイド線（バー全体を貫通） -->
-                                            <div class="absolute top-0 bottom-0 w-0.5 bg-yellow-400 z-20 pointer-events-none" style="left: ${pay.left}%;"></div>
+                                        <div class="relative h-7 bg-slate-100 rounded-md border border-slate-200">
                                             
-                                            <!-- 入金ピンアイコン -->
-                                            <div class="absolute -bottom-1.5 w-4 h-4 bg-yellow-400 rounded-full border border-yellow-500 shadow-sm z-30 flex items-center justify-center text-yellow-900 cursor-help"
-                                                 style="left: calc(${pay.left}% - 8px);"
-                                                 title="入金日: ${pay.date}${pay.amount ? ` (¥${pay.amount.toLocaleString()})` : ''}${pay.note ? ` [${escapeHtml(pay.note)}]` : ''}">
-                                                <i class="fa-solid fa-yen-sign text-[8px] font-bold"></i>
-                                                <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 bg-yellow-50 text-yellow-900 border border-yellow-300 text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap z-40">
-                                                    入金: ${pay.date}
-                                                </div>
-                                            </div>
-                                        `).join('')}
+                                            <!-- 設計バー & 施工バー -->
+                                            ${designBarHtml}
+                                            ${constructionBarHtml}
 
+                                            <!-- 契約日マーカー (契) -->
+                                            ${contractMarkerLeft !== null ? `
+                                                <div class="absolute top-0 bottom-0 w-0.5 bg-amber-400 z-20 pointer-events-none" style="left: ${contractMarkerLeft}%;"></div>
+                                                <div class="absolute -top-1.5 w-4 h-4 bg-amber-500 rounded-full border-2 border-white shadow-sm z-30 flex items-center justify-center text-white text-[8px] font-black cursor-help" style="left: calc(${contractMarkerLeft}% - 8px);" title="契約日: ${p.contractDate}">
+                                                    契
+                                                    <span class="absolute -top-4 text-[9px] font-bold text-amber-700 bg-amber-50 px-1 rounded-sm border border-amber-200 shadow-sm opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">契約: ${p.contractDate}</span>
+                                                </div>
+                                            ` : ''}
+                                            
+                                            <!-- 引渡(完)マーカー -->
+                                            <div class="absolute top-0 bottom-0 w-0.5 bg-teal-600/60 z-20 pointer-events-none" style="left: ${endMarkerLeft}%;"></div>
+                                            <div class="absolute -top-1.5 w-4 h-4 bg-teal-600 rounded-full border-2 border-white shadow-sm z-30 flex items-center justify-center text-white cursor-help" style="left: calc(${endMarkerLeft}% - 8px);" title="引渡日: ${p.endDate}">
+                                                <i class="fa-solid fa-check text-[8px]"></i>
+                                                <span class="absolute -top-4 text-[9px] font-bold text-teal-700 bg-teal-50 px-1 rounded-sm border border-teal-200 shadow-sm opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none">引渡: ${p.endDate}</span>
+                                            </div>
+
+                                            <!-- 入金日マーカー (￥) -->
+                                            ${paymentMarkers.map(pay => `
+                                                <!-- 入金日の垂直ガイド線（バー全体を貫通） -->
+                                                <div class="absolute top-0 bottom-0 w-0.5 bg-yellow-400 z-20 pointer-events-none" style="left: ${pay.left}%;"></div>
+                                                
+                                                <!-- 入金ピンアイコン -->
+                                                <div class="absolute -bottom-1.5 w-4 h-4 bg-yellow-400 rounded-full border border-yellow-500 shadow-sm z-30 flex items-center justify-center text-yellow-900 cursor-help"
+                                                     style="left: calc(${pay.left}% - 8px);"
+                                                     title="入金日: ${pay.date}${pay.amount ? ` (¥${pay.amount.toLocaleString()})` : ''}${pay.note ? ` [${escapeHtml(pay.note)}]` : ''}">
+                                                    <i class="fa-solid fa-yen-sign text-[8px] font-bold"></i>
+                                                    <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 bg-yellow-50 text-yellow-900 border border-yellow-300 text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap z-40">
+                                                        入金: ${pay.date}
+                                                    </div>
+                                                </div>
+                                            `).join('')}
+
+                                        </div>
                                     </div>
-                                </div>
-                            `;
-                        }).join('')}
+                                `;
+                            }).join('')}
+                        </div>
                     </div>
                 </div>
             `;
