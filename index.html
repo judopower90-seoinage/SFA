@@ -5,9 +5,79 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>物件＆案件管理</title>
     
-    <!-- Favicon & Apple Touch Icon (高画質SVG Base64埋め込み - 地図ピンと建物のアイコン) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzBCMjA0NiIvPjxwYXRoIGQ9Ik0gMTQwIDQwMCBMIDE0MCAyNTAgTCAyNTYgMjAwIEwgMzcyIDI1MCBMIDM3MiA0MDAgWiIgZmlsbD0iI0Q4RjVGNSIvPjxyZWN0IHg9IjE3MCIgeT0iMjgwIiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIGZpbGw9IiMwQjIwNDYiLz48cmVjdCB4PSIyMzAiIHk9IjI4MCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjMEIyMDQ2Ii8+PHJlY3QgeD0iMjkwIiB5PSIyODAiIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgZmlsbD0iIzBCMjA0NiIvPjxyZWN0IHg9IjE3MCIgeT0iMzQwIiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIGZpbGw9IiMwQjIwNDYiLz48cmVjdCB4PSIyMzAiIHk9IjM0MCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjMEIyMDQ2Ii8+PHJlY3QgeD0iMjkwIiB5PSIzNDAiIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgZmlsbD0iIzBCMjA0NiIvPjxwYXRoIGQ9Ik0gMjU2IDgwIEMgMTk1IDgwIDE0NiAxMjkgMTQ2IDE5MCBDIDE0NiAyNzAgMjU2IDQwMCAyNTYgNDAwIEMgMjU2IDQwMCAzNjYgMjcwIDM2NiAxOTAgQyAzNjYgMTI5IDMxNyA4MCAyNTYgODAgWiIgZmlsbD0iIzAwRDJDOiIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjE5MCIgcj0iNDUiIGZpbGw9IiNGRkFGMDAiLz48L3N2Zz4=">
-    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzBCMjA0NiIvPjxwYXRoIGQ9Ik0gMTQwIDQwMCBMIDE0MCAyNTAgTCAyNTYgMjAwIEwgMzcyIDI1MCBMIDM3MiA0MDAgWiIgZmlsbD0iI0Q4RjVGNSIvPjxyZWN0IHg9IjE3MCIgeT0iMjgwIiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIGZpbGw9IiMwQjIwNDYiLz48cmVjdCB4PSIyMzAiIHk9IjI4MCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjMEIyMDQ2Ii8+PHJlY3QgeD0iMjkwIiB5PSIyODAiIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgZmlsbD0iIzBCMjA0NiIvPjxyZWN0IHg9IjE3MCIgeT0iMzQwIiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIGZpbGw9IiMwQjIwNDYiLz48cmVjdCB4PSIyMzAiIHk9IjM0MCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjMwIiBmaWxsPSIjMEIyMDQ2Ii8+PHJlY3QgeD0iMjkwIiB5PSIzNDAiIHdpZHRoPSIzMCIgaGVpZ2h0PSIzMCIgZmlsbD0iIzBCMjA0NiIvPjxwYXRoIGQ9Ik0gMjU2IDgwIEMgMTk1IDgwIDE0NiAxMjkgMTQ2IDE5MCBDIDE0NiAyNzAgMjU2IDQwMCAyNTYgNDAwIEMgMjU2IDQwMCAzNjYgMjcwIDM2NiAxOTAgQyAzNjYgMTI5IDMxNyA4MCAyNTYgODAgWiIgZmlsbD0iIzAwRDJDOiIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjE5MCIgcj0iNDUiIGZpbGw9IiNGRkFGMDAiLz48L3N2Zz4=">
+    <!-- PWA & Mobile Web App Meta -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="案件管理SFA">
+    <meta name="theme-color" content="#0A1835">
+
+    <!-- 1. 静的ファビコン（Base64直接埋め込みSVG: パースエラーや文字化けを完全防止） -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9IiMwQTE4MzUiLz48cGF0aCBkPSJNIDIzMCA3NCBDIDI4MCA3MiAzNzAgNzAgNDA1IDg0IEMgNDE4IDg5IDQyMCAxMDIgNDE4IDExNiBMIDI0MCAxMTYgWiIgZmlsbD0iI0ZCQTYxNiIvPjxwYXRoIGQ9Ik0gOTggMTg4IEMgOTYgMTE4IDEzNSA2OCAyNDUgNjggQyAyOTAgNjggMzYwIDc0IDQwMiAxMDggQyA0MjggMTMyIDQzOCAxNzQgNDM4IDIyMCBDIDM5MiAxNjYgMzMyIDE1NiAyNTYgMTU2IEMgMTgwIDE1NiAxMjYgMTY4IDk4IDE4OCBaIiBmaWxsPSIjMDBEMkQ0Ii8+PHBhdGggZD0iTSA4OCA0MzggUSAyNTYgNDAwIDQyNCA0MzggUSAyNTYgNDY4IDg4IDQzOCBaIiBmaWxsPSIjMDBEMkQ0Ii8+PHBhdGggZD0iTSAxNDIgMjc4IEwgMjU2IDI0OCBMIDI1NiA0MTIgTCAxNDIgNDIyIFoiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIxNTgiIHk9IjI5OCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIyIiByeD0iMiIgZmlsbD0iIzBBMTgzNSIvPjxyZWN0IHg9IjE5NCIgeT0iMjg5IiB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHJ4PSIyIiBmaWxsPSIjMEExODM1Ii8+PHJlY3QgeD0iMTU4IiB5PSIzMzgiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjIiIGZpbGw9IiMwQTE4MzUiLz48cmVjdCB4PSIxOTQiIHk9IjMyOSIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIyIiByeD0iMiIgZmlsbD0iIzBBMTgzNSIvPjxwYXRoIGQ9Ik0gMTY4IDM4MCBMIDIwMiAzNzYgTCAyMDIgNDE1IEwgMTY4IDQxOCBaIiBmaWxsPSIjMEExODM1Ii8+PHBhdGggZD0iTSAyNTYgMjQ4IEwgMzcwIDI3MiBMIDM3MCA0MjIgTCAyNTYgNDEyIFoiIGZpbGw9IiNDMkYzRjIiLz48cG9seWdvbiBwb2ludHM9IjI5OCwyOTggMzU2LDI4MCAzNTYsMzE0IDI5OCwzMzIiIGZpbGw9IiMwQTE4MzUiLz48cG9seWdvbiBwb2ludHM9IjI5OCwzNDIgMzU2LDMyNCAzNTYsMzU4IDI5OCwzNzYiIGZpbGw9IiMwQTE4MzUiLz48cG9seWdvbiBwb2ludHM9IjI5OCwzODYgMzU2LDM2OCAzNTYsNDAyIDI5OCw0MjAiIGZpbGw9IiMwQTE4MzUiLz48bGluZSB4MT0iMjU2IiB5MT0iMjQ4IiB4Mj0iMjU2IiB5Mj0iNDEyIiBzdHJva2U9IiMwQTE4MzUiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0gMjU2IDEyMiBDIDE5NiAxMjIgMTQ4IDE3MCAxNDggMjMwIEMgMTQ4IDI5OCAyMzggMzc2IDI1NiAzOTIgQyAyNzQgMzc2IDM2NCAyOTggMzY0IDIzMCBDIDM2NCAxNzAgMzE2IDEyMiAyNTYgMTIyIFoiIGZpbGw9IiMwMEQyRDQiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyMzAiIHI9IjU2IiBmaWxsPSIjMEExODM1Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjMwIiByPSIzMiIgZmlsbD0iI0ZCQTYxNiIvPjwvc3ZnPg==" id="dynamic-favicon">
+    <link rel="apple-touch-icon" id="dynamic-apple-icon">
+
+    <!-- 2. Windows PC / iPhone(iOS Safari) 両対応: 起動時にCanvasで高精細PNG(192x192/512x512)に即時変換・上書きバインド -->
+    <script>
+        (function() {
+            const svgBase64 = "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9IiMwQTE4MzUiLz48cGF0aCBkPSJNIDIzMCA3NCBDIDI4MCA3MiAzNzAgNzAgNDA1IDg0IEMgNDE4IDg5IDQyMCAxMDIgNDE4IDExNiBMIDI0MCAxMTYgWiIgZmlsbD0iI0ZCQTYxNiIvPjxwYXRoIGQ9Ik0gOTggMTg4IEMgOTYgMTE4IDEzNSA2OCAyNDUgNjggQyAyOTAgNjggMzYwIDc0IDQwMiAxMDggQyA0MjggMTMyIDQzOCAxNzQgNDM4IDIyMCBDIDM5MiAxNjYgMzMyIDE1NiAyNTYgMTU2IEMgMTgwIDE1NiAxMjYgMTY4IDk4IDE4OCBaIiBmaWxsPSIjMDBEMkQ0Ii8+PHBhdGggZD0iTSA4OCA0MzggUSAyNTYgNDAwIDQyNCA0MzggUSAyNTYgNDY4IDg4IDQzOCBaIiBmaWxsPSIjMDBEMkQ0Ii8+PHBhdGggZD0iTSAxNDIgMjc4IEwgMjU2IDI0OCBMIDI1NiA0MTIgTCAxNDIgNDIyIFoiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIxNTgiIHk9IjI5OCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIyIiByeD0iMiIgZmlsbD0iIzBBMTgzNSIvPjxyZWN0IHg9IjE5NCIgeT0iMjg5IiB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHJ4PSIyIiBmaWxsPSIjMEExODM1Ii8+PHJlY3QgeD0iMTU4IiB5PSIzMzgiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjIiIGZpbGw9IiMwQTE4MzUiLz48cmVjdCB4PSIxOTQiIHk9IjMyOSIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIyIiByeD0iMiIgZmlsbD0iIzBBMTgzNSIvPjxwYXRoIGQ9Ik0gMTY4IDM4MCBMIDIwMiAzNzYgTCAyMDIgNDE1IEwgMTY4IDQxOCBaIiBmaWxsPSIjMEExODM1Ii8+PHBhdGggZD0iTSAyNTYgMjQ4IEwgMzcwIDI3MiBMIDM3MCA0MjIgTCAyNTYgNDEyIFoiIGZpbGw9IiNDMkYzRjIiLz48cG9seWdvbiBwb2ludHM9IjI5OCwyOTggMzU2LDI4MCAzNTYsMzE0IDI5OCwzMzIiIGZpbGw9IiMwQTE4MzUiLz48cG9seWdvbiBwb2ludHM9IjI5OCwzNDIgMzU2LDMyNCAzNTYsMzU4IDI5OCwzNzYiIGZpbGw9IiMwQTE4MzUiLz48cG9seWdvbiBwb2ludHM9IjI5OCwzODYgMzU2LDM2OCAzNTYsNDAyIDI5OCw0MjAiIGZpbGw9IiMwQTE4MzUiLz48bGluZSB4MT0iMjU2IiB5MT0iMjQ4IiB4Mj0iMjU2IiB5Mj0iNDEyIiBzdHJva2U9IiMwQTE4MzUiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0gMjU2IDEyMiBDIDE5NiAxMjIgMTQ4IDE3MCAxNDggMjMwIEMgMTQ4IDI5OCAyMzggMzc2IDI1NiAzOTIgQyAyNzQgMzc2IDM2NCAyOTggMzY0IDIzMCBDIDM2NCAxNzAgMzE2IDEyMiAyNTYgMTIyIFoiIGZpbGw9IiMwMEQyRDQiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyMzAiIHI9IjU2IiBmaWxsPSIjMEExODM1Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjMwIiByPSIzMiIgZmlsbD0iI0ZCQTYxNiIvPjwvc3ZnPg==";
+            const svgUri = "data:image/svg+xml;base64," + svgBase64;
+            
+            const img = new Image();
+            img.onload = function() {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 192;
+                    canvas.height = 192;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, 192, 192);
+                    const png192 = canvas.toDataURL('image/png');
+
+                    canvas.width = 512;
+                    canvas.height = 512;
+                    ctx.drawImage(img, 0, 0, 512, 512);
+                    const png512 = canvas.toDataURL('image/png');
+                    window.__appIconPngUrl = png512;
+
+                    // 1. 一般ファビコン (SVGキャッシュ対策としてPNGへ即時置換)
+                    let fav = document.getElementById('dynamic-favicon');
+                    if (fav) {
+                        fav.type = 'image/png';
+                        fav.href = png192;
+                    }
+
+                    // 2. iOS Safari用 apple-touch-icon
+                    let appleIcon = document.getElementById('dynamic-apple-icon');
+                    if (appleIcon) {
+                        appleIcon.href = png192;
+                    }
+
+                    // 3. Web App Manifest
+                    const manifest = {
+                        "name": "物件＆案件管理",
+                        "short_name": "案件管理SFA",
+                        "start_url": window.location.href,
+                        "display": "standalone",
+                        "background_color": "#0A1835",
+                        "theme_color": "#0A1835",
+                        "icons": [
+                            { "src": png192, "sizes": "192x192", "type": "image/png" },
+                            { "src": png512, "sizes": "512x512", "type": "image/png" }
+                        ]
+                    };
+                    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                    let mLink = document.querySelector('link[rel="manifest"]');
+                    if (!mLink) {
+                        mLink = document.createElement('link');
+                        mLink.rel = 'manifest';
+                        document.head.appendChild(mLink);
+                    }
+                    mLink.href = URL.createObjectURL(manifestBlob);
+                } catch (e) {
+                    console.error("Icon initialization error:", e);
+                }
+            };
+            img.src = svgUri;
+        })();
+    </script>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -88,6 +158,11 @@
                 <button onclick="openBackupModal()" class="w-full flex items-center justify-center space-x-2 px-3 py-2.5 rounded-lg text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
                     <i class="fa-solid fa-database text-indigo-400"></i>
                     <span>データ バックアップ/復元</span>
+                </button>
+
+                <button onclick="downloadAppIcon()" class="w-full flex items-center justify-center space-x-2 px-3 py-2 rounded-lg text-xs bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" title="ショートカット用にアイコン画像(PNG)を直接保存">
+                    <i class="fa-solid fa-image text-emerald-400"></i>
+                    <span>アプリアイコン(PNG)をダウンロード</span>
                 </button>
                 
                 <!-- C.P.O Logo ワンポイント配置 -->
@@ -3068,6 +3143,21 @@
                 }
             };
             reader.readAsText(file);
+        }
+
+        // アプリアイコンPNGダウンロード関数
+        function downloadAppIcon() {
+            if (window.__appIconPngUrl) {
+                const a = document.createElement('a');
+                a.href = window.__appIconPngUrl;
+                a.download = 'app-icon.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast('アプリアイコン画像をダウンロードしました');
+            } else {
+                showToast('アイコン画像を準備中です。数秒後にお試しください');
+            }
         }
 
         function escapeHtml(str) {
