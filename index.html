@@ -18,8 +18,9 @@
     <!-- 2. Windows PC / iPhone(iOS Safari) 両対応: 起動時にCanvasで高精細PNG(192x192/512x512)に即時変換・上書きバインド -->
     <script>
         (function() {
-            const svgBase64 = "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9IiMwQTE4MzUiLz48cGF0aCBkPSJNIDIzMCA3NCBDIDI4MCA3MiAzNzAgNzAgNDA1IDg0IEMgNDE4IDg5IDQyMCAxMDIgNDE4IDExNiBMIDI0MCAxMTYgWiIgZmlsbD0iI0ZCQTYxNiIvPjxwYXRoIGQ9Ik0gOTggMTg4IEMgOTYgMTE4IDEzNSA2OCAyNDUgNjggQyAyOTAgNjggMzYwIDc0IDQwMiAxMDggQyA0MjggMTMyIDQzOCAxNzQgNDM4IDIyMCBDIDM5MiAxNjYgMzMyIDE1NiAyNTYgMTU2IEMgMTgwIDE1NiAxMjYgMTY4IDk4IDE4OCBaIiBmaWxsPSIjMDBEMkQ0Ii8+PHBhdGggZD0iTSA4OCA0MzggUSAyNTYgNDAwIDQyNCA0MzggUSAyNTYgNDY4IDg4IDQzOCBaIiBmaWxsPSIjMDBEMkQ0Ii8+PHBhdGggZD0iTSAxNDIgMjc4IEwgMjU2IDI0OCBMIDI1NiA0MTIgTCAxNDIgNDIyIFoiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIxNTgiIHk9IjI5OCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIyIiByeD0iMiIgZmlsbD0iIzBBMTgzNSIvPjxyZWN0IHg9IjE5NCIgeT0iMjg5IiB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHJ4PSIyIiBmaWxsPSIjMEExODM1Ii8+PHJlY3QgeD0iMTU4IiB5PSIzMzgiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjIiIGZpbGw9IiMwQTE4MzUiLz48cmVjdCB4PSIxOTQiIHk9IjMyOSIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIyIiByeD0iMiIgZmlsbD0iIzBBMTgzNSIvPjxwYXRoIGQ9Ik0gMTY4IDM4MCBMIDIwMiAzNzYgTCAyMDIgNDE1IEwgMTY4IDQxOCBaIiBmaWxsPSIjMEExODM1Ii8+PHBhdGggZD0iTSAyNTYgMjQ4IEwgMzcwIDI3MiBMIDM3MCA0MjIgTCAyNTYgNDEyIFoiIGZpbGw9IiNDMkYzRjIiLz48cG9seWdvbiBwb2ludHM9IjI5OCwyOTggMzU2LDI4MCAzNTYsMzE0IDI5OCwzMzIiIGZpbGw9IiMwQTE4MzUiLz48cG9seWdvbiBwb2ludHM9IjI5OCwzNDIgMzU2LDMyNCAzNTYsMzU4IDI5OCwzNzYiIGZpbGw9IiMwQTE4MzUiLz48cG9seWdvbiBwb2ludHM9IjI5OCwzODYgMzU2LDM2OCAzNTYsNDAyIDI5OCw0MjAiIGZpbGw9IiMwQTE4MzUiLz48bGluZSB4MT0iMjU2IiB5MT0iMjQ4IiB4Mj0iMjU2IiB5Mj0iNDEyIiBzdHJva2U9IiMwQTE4MzUiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0gMjU2IDEyMiBDIDE5NiAxMjIgMTQ4IDE3MCAxNDggMjMwIEMgMTQ4IDI5OCAyMzggMzc2IDI1NiAzOTIgQyAyNzQgMzc2IDM2NCAyOTggMzY0IDIzMCBDIDM2NCAxNzAgMzE2IDEyMiAyNTYgMTIyIFoiIGZpbGw9IiMwMEQyRDQiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyMzAiIHI9IjU2IiBmaWxsPSIjMEExODM1Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjMwIiByPSIzMiIgZmlsbD0iI0ZCQTYxNiIvPjwvc3ZnPg==";
-            const svgUri = "data:image/svg+xml;base64," + svgBase64;
+            const favEl = document.getElementById('dynamic-favicon');
+            if (!favEl) return;
+            const svgUri = favEl.href;
             
             const img = new Image();
             img.onload = function() {
@@ -38,17 +39,12 @@
                     window.__appIconPngUrl = png512;
 
                     // 1. 一般ファビコン (SVGキャッシュ対策としてPNGへ即時置換)
-                    let fav = document.getElementById('dynamic-favicon');
-                    if (fav) {
-                        fav.type = 'image/png';
-                        fav.href = png192;
-                    }
+                    favEl.type = 'image/png';
+                    favEl.href = png192;
 
                     // 2. iOS Safari用 apple-touch-icon
-                    let appleIcon = document.getElementById('dynamic-apple-icon');
-                    if (appleIcon) {
-                        appleIcon.href = png192;
-                    }
+                    const appleIcon = document.getElementById('dynamic-apple-icon');
+                    if (appleIcon) appleIcon.href = png192;
 
                     // 3. Web App Manifest
                     const manifest = {
@@ -147,6 +143,11 @@
                         <span>案件進捗管理</span>
                     </button>
 
+                    <button onclick="switchTab('client')" id="nav-client" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-building-user w-5 text-center text-lg"></i>
+                        <span>クライアント別売上</span>
+                    </button>
+
                     <button onclick="switchTab('map')" id="nav-map" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-earth-asia w-5 text-center text-lg"></i>
                         <span>マップ表示</span>
@@ -192,7 +193,11 @@
                         <h2 class="text-xl sm:text-2xl font-bold text-slate-800">全体サマリー＆目標進捗</h2>
                         <p class="text-xs sm:text-sm text-slate-500">年間・四半期目標の達成度と工事ガントチャート</p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="switchTab('client')" class="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-semibold shadow-sm transition">
+                            <i class="fa-solid fa-building-user"></i>
+                            <span>クライアント別売上</span>
+                        </button>
                         <button onclick="openTargetModal()" class="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-semibold shadow-sm transition">
                             <i class="fa-solid fa-sliders"></i>
                             <span>目標設定</span>
@@ -212,7 +217,14 @@
                 <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-5 sm:p-6 rounded-2xl shadow-md space-y-6">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
                         <div>
-                            <div class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">ANNUAL TARGET</div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">ANNUAL TARGET</span>
+                                <button onclick="switchTab('client')" class="text-[11px] font-bold bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full transition flex items-center gap-1">
+                                    <i class="fa-solid fa-building-user text-[10px]"></i>
+                                    <span>クライアント別内訳を見る</span>
+                                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                </button>
+                            </div>
                             <div class="text-xl sm:text-2xl font-black mt-1">今期 年間目標進捗</div>
                         </div>
                         <div class="flex items-baseline space-x-3">
@@ -511,6 +523,97 @@
                 </div>
 
                 <div id="proj-container-kanban" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                </div>
+            </section>
+
+            <!-- 3.5 クライアント（テナント）別売上一覧画面 -->
+            <section id="view-client" class="space-y-6 hidden">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="switchTab('dashboard')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-left"></i>
+                                <span>ダッシュボードへ戻る</span>
+                            </button>
+                            <span class="text-xs font-semibold text-slate-400">CLIENT REVENUE</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">クライアント（テナント）別 売上集計</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">四半期毎（Q1〜Q4）および通期合計（1月〜12月）のクライアント別売上リスト ※クライアント名をクリックすると案件内訳を表示します</p>
+                    </div>
+                </div>
+
+                <!-- クライアント集計サマリーKPI -->
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="text-xs font-semibold text-slate-500">対象クライアント数</div>
+                        <div class="text-lg sm:text-2xl font-black text-slate-900 mt-1" id="client-kpi-count">0社</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5" id="client-kpi-proj-count">対象 0案件</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="text-xs font-semibold text-slate-500">Q1 / Q2 合計</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-700 mt-1 flex justify-between"><span>Q1:</span><span id="client-kpi-q1">¥0</span></div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-700 mt-0.5 flex justify-between"><span>Q2:</span><span id="client-kpi-q2">¥0</span></div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="text-xs font-semibold text-slate-500">Q3 / Q4 合計</div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-700 mt-1 flex justify-between"><span>Q3:</span><span id="client-kpi-q3">¥0</span></div>
+                        <div class="text-xs sm:text-sm font-bold text-slate-700 mt-0.5 flex justify-between"><span>Q4:</span><span id="client-kpi-q4">¥0</span></div>
+                    </div>
+                    <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-4 rounded-2xl shadow-sm col-span-2 lg:col-span-2 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-indigo-300">通期合計売上 (1月〜12月)</span>
+                            <span class="text-[11px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold" id="client-kpi-top-share">最大シェア: -</span>
+                        </div>
+                        <div class="text-xl sm:text-2xl font-black text-emerald-400 mt-1" id="client-kpi-annual">¥0</div>
+                    </div>
+                </div>
+
+                <!-- 検索・絞り込みバー -->
+                <div class="bg-white p-3 sm:p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-2 sm:gap-4 items-center">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="client-search" oninput="renderClients()" placeholder="クライアント・テナント名で検索..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-bold text-slate-500">集計年:</label>
+                        <select id="client-year-filter" onchange="renderClients()" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">すべての年 (1〜12月合算)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-bold text-slate-500">対象ランク:</label>
+                        <select id="client-rank-filter" onchange="renderClients()" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="ab">受注実績 (A・B・完了)</option>
+                            <option value="abc">見込み含む (A・B・C・完了)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- クライアント別 四半期・通期売上リスト -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[960px]">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="p-3 sm:p-4 text-center w-12">No.</th>
+                                    <th class="p-3 sm:p-4">クライアント（テナント）名</th>
+                                    <th class="p-3 sm:p-4 text-center w-20">案件数</th>
+                                    <th class="p-3 sm:p-4 text-right">Q1 (1〜3月)</th>
+                                    <th class="p-3 sm:p-4 text-right">Q2 (4〜6月)</th>
+                                    <th class="p-3 sm:p-4 text-right">Q3 (7〜9月)</th>
+                                    <th class="p-3 sm:p-4 text-right">Q4 (10〜12月)</th>
+                                    <th class="p-3 sm:p-4 text-right bg-indigo-50/50 text-indigo-900">通期合計 (1〜12月)</th>
+                                    <th class="p-3 sm:p-4 text-center w-24">平均利益率</th>
+                                </tr>
+                            </thead>
+                            <tbody id="client-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                            </tbody>
+                            <tfoot id="client-table-foot" class="bg-slate-100/90 border-t-2 border-slate-200 font-extrabold text-xs sm:text-sm text-slate-800">
+                            </tfoot>
+                        </table>
+                    </div>
                 </div>
             </section>
 
@@ -1094,9 +1197,113 @@
         </div>
     </div>
 
+    <!-- クライアント別 詳細内訳 モーダル -->
+    <div id="client-details-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-slate-900 to-indigo-950 text-white shrink-0">
+                <div class="flex items-center space-x-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-building-user text-indigo-300 text-lg"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-[11px] text-indigo-300 font-semibold" id="cd-modal-subtitle">クライアント別 売上・案件詳細</div>
+                        <h3 id="cd-modal-title" class="text-base sm:text-xl font-bold tracking-wide truncate">クライアント名</h3>
+                    </div>
+                </div>
+                <button onclick="closeClientDetailsModal()" class="text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-slate-700 text-xl transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-3 sm:p-5 overflow-y-auto flex-1 bg-slate-50 space-y-4">
+                <!-- クライアント別 Q1〜Q4 & 通期ミニカード -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="text-[11px] font-bold text-slate-400">Q1 (1月〜3月)</div>
+                        <div class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5" id="cd-q1">¥0</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="text-[11px] font-bold text-slate-400">Q2 (4月〜6月)</div>
+                        <div class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5" id="cd-q2">¥0</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="text-[11px] font-bold text-slate-400">Q3 (7月〜9月)</div>
+                        <div class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5" id="cd-q3">¥0</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="text-[11px] font-bold text-slate-400">Q4 (10月〜12月)</div>
+                        <div class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5" id="cd-q4">¥0</div>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-indigo-600 text-white p-3 rounded-xl shadow-sm">
+                        <div class="text-[11px] font-bold text-indigo-200">通期合計 (1〜12月)</div>
+                        <div class="text-sm sm:text-base font-black mt-0.5" id="cd-total">¥0</div>
+                    </div>
+                </div>
+
+                <!-- 案件別・計上月別リスト -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                        <h4 class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-indigo-600"></i>
+                            <span>構成案件・計上月リスト</span>
+                        </h4>
+                        <span class="text-xs text-slate-500" id="cd-avg-profit">平均粗利率: 0%</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[750px]">
+                            <thead>
+                                <tr class="bg-slate-100/80 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="p-3 text-center w-12">No.</th>
+                                    <th class="p-3 w-28">計上年月</th>
+                                    <th class="p-3 w-16 text-center">期</th>
+                                    <th class="p-3">工事案件名</th>
+                                    <th class="p-3 w-24">セクター</th>
+                                    <th class="p-3 text-right w-36">計上金額</th>
+                                    <th class="p-3 text-center w-20">利益率</th>
+                                    <th class="p-3 text-right w-20">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cd-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                            </tbody>
+                            <tfoot id="cd-table-foot" class="bg-slate-50 border-t-2 border-slate-200 font-bold text-slate-800 text-xs sm:text-sm">
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-200 flex justify-end bg-white shrink-0">
+                <button onclick="closeClientDetailsModal()" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-semibold shadow-md transition">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 共通 確認モーダル (confirm() 代替) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-5 sm:p-6 space-y-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-800">確認</h3>
+            </div>
+            <p id="confirm-modal-message" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+            <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold transition">
+                    キャンセル
+                </button>
+                <button type="button" id="confirm-modal-ok-btn" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition">
+                    実行する
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ポップアップ通知トースト -->
     <div id="toast-notification" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl z-50 flex items-center space-x-3 hidden transition-all transform translate-y-2">
-        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
         <span id="toast-message" class="text-xs sm:text-sm font-medium"></span>
     </div>
 
@@ -1290,11 +1497,79 @@
         let sectorChartInstance = null;
         let leafletMap = null;
         let mapMarkers = [];
+        let pendingConfirmAction = null;
+        let toastTimer = null;
 
         const RANK_ORDER = { 'A': 1, 'B': 2, 'C': 3, '完了': 4, '没': 5 };
 
         function sortItemsByRank(items) {
             return [...items].sort((a, b) => (RANK_ORDER[a.rank] || 99) - (RANK_ORDER[b.rank] || 99));
+        }
+
+        // 案件ごとの売上計上明細（月・四半期・年・金額）を統一ルールで算出する共通ヘルパー
+        function getProjectRecognitions(project) {
+            const entries = [];
+            if (project.salesRecognitions && project.salesRecognitions.length > 0) {
+                project.salesRecognitions.forEach(sr => {
+                    const amt = Number(sr.amount) || 0;
+                    if (!sr.month || amt === 0) return;
+                    const parts = sr.month.split('-');
+                    const year = parts[0];
+                    const m = parseInt(parts[1], 10);
+                    const quarter = m <= 3 ? 'Q1' : m <= 6 ? 'Q2' : m <= 9 ? 'Q3' : 'Q4';
+                    entries.push({
+                        year,
+                        monthStr: sr.month,
+                        monthNum: m,
+                        quarter,
+                        amount: amt
+                    });
+                });
+            } else {
+                const amt = Number(project.amount) || 0;
+                if (amt === 0) return entries;
+                const refDateStr = project.endDate || project.startDate || project.contractDate;
+                if (refDateStr && refDateStr.includes('-')) {
+                    const parts = refDateStr.trim().split('-');
+                    const year = parts[0];
+                    const m = parseInt(parts[1], 10) || 1;
+                    const quarter = m <= 3 ? 'Q1' : m <= 6 ? 'Q2' : m <= 9 ? 'Q3' : 'Q4';
+                    entries.push({
+                        year,
+                        monthStr: `${year}-${String(m).padStart(2, '0')}`,
+                        monthNum: m,
+                        quarter,
+                        amount: amt
+                    });
+                } else {
+                    entries.push({
+                        year: '未設定',
+                        monthStr: '未設定',
+                        monthNum: 1,
+                        quarter: 'Q1',
+                        amount: amt
+                    });
+                }
+            }
+            return entries;
+        }
+
+        // カスタム確認モーダル (confirm() 代替)
+        function openConfirmModal(message, onConfirm) {
+            document.getElementById('confirm-modal-message').textContent = message;
+            pendingConfirmAction = onConfirm;
+            const okBtn = document.getElementById('confirm-modal-ok-btn');
+            okBtn.onclick = function() {
+                const fn = pendingConfirmAction;
+                closeConfirmModal();
+                if (typeof fn === 'function') fn();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmAction = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
         }
 
         // ==========================================
@@ -1318,11 +1593,18 @@
             localStorage.setItem('bukken_anken_targets', JSON.stringify(targetSettings));
         }
 
-        function showToast(msg) {
+        function showToast(msg, type = 'success') {
             const toast = document.getElementById('toast-notification');
+            const icon = document.getElementById('toast-icon');
             document.getElementById('toast-message').textContent = msg;
+            if (icon) {
+                icon.className = type === 'error'
+                    ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg'
+                    : 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            }
             toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 3000);
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
         }
 
         function togglePropertyFlag(propId) {
@@ -1377,69 +1659,22 @@
             };
             document.getElementById('qd-modal-title').textContent = titleObj[quarter];
 
-            const activeProjs = projects.filter(p => p.rank !== '没');
-            const abActiveProjs = activeProjs.filter(p => p.rank === 'A' || p.rank === 'B' || p.rank === '完了');
-            
+            const abActiveProjs = projects.filter(p => p.rank === 'A' || p.rank === 'B' || p.rank === '完了');
             const details = [];
-            
+
             abActiveProjs.forEach(p => {
                 const rankBadgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-black ${p.rank === 'A' ? 'bg-rose-100 text-rose-700' : p.rank === 'B' ? 'bg-amber-100 text-amber-700' : 'bg-teal-100 text-teal-800'}">${p.rank}</span>`;
-                
-                if (p.salesRecognitions && p.salesRecognitions.length > 0) {
-                    p.salesRecognitions.forEach(sr => {
-                        const amt = Number(sr.amount) || 0;
-                        if (!sr.month || amt === 0) return;
-                        const month = parseInt(sr.month.split('-')[1], 10);
-                        
-                        let targetQ = '';
-                        if (month >= 1 && month <= 3) targetQ = 'Q1';
-                        else if (month >= 4 && month <= 6) targetQ = 'Q2';
-                        else if (month >= 7 && month <= 9) targetQ = 'Q3';
-                        else if (month >= 10 && month <= 12) targetQ = 'Q4';
-                        
-                        if (targetQ === quarter) {
-                            details.push({
-                                month: sr.month,
-                                projectName: p.projectName,
-                                rankHtml: rankBadgeHtml,
-                                amount: amt,
-                                profitRate: p.profitRate || 0
-                            });
-                        }
-                    });
-                } else {
-                    const amt = Number(p.amount) || 0;
-                    if (amt === 0) return;
-                    
-                    const refDateStr = p.endDate || p.startDate || p.contractDate;
-                    if (refDateStr) {
-                        const month = new Date(refDateStr).getMonth() + 1;
-                        let targetQ = '';
-                        if (month >= 1 && month <= 3) targetQ = 'Q1';
-                        else if (month >= 4 && month <= 6) targetQ = 'Q2';
-                        else if (month >= 7 && month <= 9) targetQ = 'Q3';
-                        else targetQ = 'Q4';
-                        
-                        if (targetQ === quarter) {
-                            details.push({
-                                month: refDateStr.slice(0, 7),
-                                projectName: p.projectName,
-                                rankHtml: rankBadgeHtml,
-                                amount: amt,
-                                profitRate: p.profitRate || 0
-                            });
-                        }
-                    } else if (quarter === 'Q1') {
-                        // 日付未設定の場合はダッシュボードの集計仕様に合わせQ1として扱う
+                getProjectRecognitions(p).forEach(rec => {
+                    if (rec.quarter === quarter) {
                         details.push({
-                            month: '未設定',
+                            month: rec.monthStr,
                             projectName: p.projectName,
                             rankHtml: rankBadgeHtml,
-                            amount: amt,
+                            amount: rec.amount,
                             profitRate: p.profitRate || 0
                         });
                     }
-                }
+                });
             });
 
             // 月の昇順、同月なら金額の降順でソート
@@ -1495,9 +1730,10 @@
             currentTab = tabName;
             closeMobileSidebar();
 
-            ['dashboard', 'property', 'project', 'map'].forEach(t => {
+            ['dashboard', 'property', 'project', 'client', 'map'].forEach(t => {
                 const view = document.getElementById(`view-${t}`);
                 const nav = document.getElementById(`nav-${t}`);
+                if (!view || !nav) return;
                 if (t === tabName) {
                     view.classList.remove('hidden');
                     nav.classList.add('bg-slate-800/80', 'text-indigo-400');
@@ -1512,6 +1748,7 @@
             if (tabName === 'dashboard') renderDashboard();
             if (tabName === 'property') renderProperties();
             if (tabName === 'project') renderProjects();
+            if (tabName === 'client') renderClients();
             if (tabName === 'map') renderMap();
         }
 
@@ -1604,33 +1841,13 @@
             const qActuals = { Q1: 0, Q2: 0, Q3: 0, Q4: 0 };
 
             abActiveProjs.forEach(p => {
-                if (p.salesRecognitions && p.salesRecognitions.length > 0) {
-                    p.salesRecognitions.forEach(sr => {
-                        const amt = Number(sr.amount) || 0;
-                        if (!sr.month) return;
-                        const month = parseInt(sr.month.split('-')[1], 10);
-                        if (month >= 1 && month <= 3) qActuals.Q1 += amt;
-                        else if (month >= 4 && month <= 6) qActuals.Q2 += amt;
-                        else if (month >= 7 && month <= 9) qActuals.Q3 += amt;
-                        else if (month >= 10 && month <= 12) qActuals.Q4 += amt;
-                    });
-                } else {
-                    const amt = Number(p.amount) || 0;
-                    const refDateStr = p.endDate || p.startDate || p.contractDate;
-                    if (refDateStr) {
-                        const month = new Date(refDateStr).getMonth() + 1;
-                        if (month >= 1 && month <= 3) qActuals.Q1 += amt;
-                        else if (month >= 4 && month <= 6) qActuals.Q2 += amt;
-                        else if (month >= 7 && month <= 9) qActuals.Q3 += amt;
-                        else qActuals.Q4 += amt;
-                    } else {
-                        qActuals.Q1 += amt;
-                    }
-                }
+                getProjectRecognitions(p).forEach(rec => {
+                    qActuals[rec.quarter] += rec.amount;
+                });
             });
 
             const annualTarget = targetSettings.annual;
-            const totalActual = abActiveAmount;
+            const totalActual = qActuals.Q1 + qActuals.Q2 + qActuals.Q3 + qActuals.Q4;
             const annualPercent = annualTarget > 0 ? Math.min(Math.round((totalActual / annualTarget) * 100), 999) : 0;
 
             document.getElementById('dash-annual-target').textContent = `¥${annualTarget.toLocaleString()}`;
@@ -2289,7 +2506,7 @@
                 closePropertyModal();
                 promoteProperty(id);
             } else {
-                alert('先に物件を保存してください。');
+                showToast('先に物件を保存してください。', 'error');
             }
         }
 
@@ -2517,14 +2734,15 @@
         function deletePropertyFromForm() {
             const id = document.getElementById('pf-id').value;
             if (!id) return;
-            if (confirm('この物件データを削除してもよろしいですか？')) {
+            openConfirmModal('この物件データを削除してもよろしいですか？', () => {
                 properties = properties.filter(p => p.id !== id);
                 projects.forEach(pj => { if (pj.propertyId === id) pj.propertyId = ''; });
                 saveData();
                 closePropertyModal();
                 renderProperties();
+                if (currentTab === 'dashboard') renderDashboard();
                 showToast('物件を削除しました');
-            }
+            });
         }
 
         // ==========================================
@@ -2822,7 +3040,7 @@
             const pjId = document.getElementById('pjf-id').value;
             if (!pjId) return;
 
-            if (confirm('物件との紐づけを解除すると、この工事案件データは案件一覧から削除されます。よろしいですか？')) {
+            openConfirmModal('物件との紐づけを解除すると、この工事案件データは案件一覧から削除されます。よろしいですか？', () => {
                 const pj = projects.find(p => p.id === pjId);
                 if (pj && pj.propertyId) {
                     const parentProp = properties.find(pr => pr.id === pj.propertyId);
@@ -2838,8 +3056,9 @@
                 renderProjects();
                 renderProperties();
                 if (currentTab === 'dashboard') renderDashboard();
+                if (currentTab === 'client') renderClients();
                 showToast('紐付け解除に伴い案件を削除しました');
-            }
+            });
         }
 
         function addProjectProgressRow(date = '', detail = '') {
@@ -2929,13 +3148,14 @@
             renderProjects();
             renderProperties();
             if (currentTab === 'dashboard') renderDashboard();
+            if (currentTab === 'client') renderClients();
             showToast('工事案件を保存しました');
         }
 
         function deleteProjectFromForm() {
             const id = document.getElementById('pjf-id').value;
             if (!id) return;
-            if (confirm('この工事案件データを削除してもよろしいですか？')) {
+            openConfirmModal('この工事案件データを削除してもよろしいですか？', () => {
                 const pj = projects.find(p => p.id === id);
                 if (pj && pj.propertyId) {
                     const parentProp = properties.find(pr => pr.id === pj.propertyId);
@@ -2949,13 +3169,298 @@
                 closeProjectModal();
                 renderProjects();
                 renderProperties();
+                if (currentTab === 'dashboard') renderDashboard();
+                if (currentTab === 'client') renderClients();
                 showToast('工事案件を削除しました');
+            });
+        }
+
+        // ==========================================
+        // 8.5 クライアント（テナント）別売上集計・詳細モーダル
+        // ==========================================
+        let cachedClientMap = {};
+
+        function updateClientYearOptions() {
+            const select = document.getElementById('client-year-filter');
+            if (!select) return;
+            const currentVal = select.value || 'all';
+            const yearsSet = new Set();
+
+            projects.filter(p => p.rank !== '没').forEach(p => {
+                getProjectRecognitions(p).forEach(rec => {
+                    if (rec.year && rec.year !== '未設定') yearsSet.add(rec.year);
+                });
+            });
+
+            const sortedYears = Array.from(yearsSet).sort();
+            select.innerHTML = `<option value="all">すべての年 (1〜12月合算)</option>` +
+                sortedYears.map(y => `<option value="${y}">${y}年 (1月〜12月)</option>`).join('');
+
+            if (currentVal === 'all' || sortedYears.includes(currentVal)) {
+                select.value = currentVal;
+            } else {
+                select.value = 'all';
             }
+        }
+
+        function buildClientAggregation() {
+            const yearFilter = document.getElementById('client-year-filter')?.value || 'all';
+            const rankFilter = document.getElementById('client-rank-filter')?.value || 'ab';
+            const search = (document.getElementById('client-search')?.value || '').trim().toLowerCase();
+
+            const targetProjects = projects.filter(p => {
+                if (p.rank === '没') return false;
+                if (rankFilter === 'ab') return p.rank === 'A' || p.rank === 'B' || p.rank === '完了';
+                return p.rank === 'A' || p.rank === 'B' || p.rank === 'C' || p.rank === '完了';
+            });
+
+            const clientMap = {};
+
+            targetProjects.forEach(p => {
+                const clientKey = (p.clientName && p.clientName.trim()) ? p.clientName.trim() : '（クライアント未設定）';
+                if (search && !clientKey.toLowerCase().includes(search)) return;
+
+                const recs = getProjectRecognitions(p).filter(r => yearFilter === 'all' || r.year === yearFilter);
+                // 金額0円の案件も特定年フィルタ未指定時はリストで確認できるよう保持
+                if (recs.length === 0 && yearFilter !== 'all') return;
+
+                if (!clientMap[clientKey]) {
+                    clientMap[clientKey] = {
+                        clientName: clientKey,
+                        Q1: 0,
+                        Q2: 0,
+                        Q3: 0,
+                        Q4: 0,
+                        total: 0,
+                        weightedProfitSum: 0,
+                        simpleProfitSum: 0,
+                        projectIds: new Set(),
+                        entries: []
+                    };
+                }
+
+                const cObj = clientMap[clientKey];
+                cObj.projectIds.add(p.id);
+                const pRate = Number(p.profitRate) || 0;
+
+                if (recs.length > 0) {
+                    recs.forEach(r => {
+                        cObj[r.quarter] += r.amount;
+                        cObj.total += r.amount;
+                        cObj.weightedProfitSum += r.amount * pRate;
+                        cObj.entries.push({
+                            projectId: p.id,
+                            projectName: p.projectName,
+                            rank: p.rank,
+                            sector: p.sector || '-',
+                            monthStr: r.monthStr,
+                            quarter: r.quarter,
+                            amount: r.amount,
+                            profitRate: pRate
+                        });
+                    });
+                } else {
+                    cObj.simpleProfitSum += pRate;
+                    cObj.entries.push({
+                        projectId: p.id,
+                        projectName: p.projectName,
+                        rank: p.rank,
+                        sector: p.sector || '-',
+                        monthStr: '未設定',
+                        quarter: '-',
+                        amount: 0,
+                        profitRate: pRate
+                    });
+                }
+            });
+
+            cachedClientMap = clientMap;
+            return Object.values(clientMap).sort((a, b) => b.total - a.total || b.projectIds.size - a.projectIds.size);
+        }
+
+        function renderClients() {
+            updateClientYearOptions();
+            const clientList = buildClientAggregation();
+
+            let grandQ1 = 0, grandQ2 = 0, grandQ3 = 0, grandQ4 = 0, grandTotal = 0;
+            const uniqueProjects = new Set();
+
+            clientList.forEach(c => {
+                grandQ1 += c.Q1;
+                grandQ2 += c.Q2;
+                grandQ3 += c.Q3;
+                grandQ4 += c.Q4;
+                grandTotal += c.total;
+                c.projectIds.forEach(id => uniqueProjects.add(id));
+            });
+
+            document.getElementById('client-kpi-count').textContent = `${clientList.length}社`;
+            document.getElementById('client-kpi-proj-count').textContent = `対象 ${uniqueProjects.size}案件`;
+            document.getElementById('client-kpi-q1').textContent = `¥${grandQ1.toLocaleString()}`;
+            document.getElementById('client-kpi-q2').textContent = `¥${grandQ2.toLocaleString()}`;
+            document.getElementById('client-kpi-q3').textContent = `¥${grandQ3.toLocaleString()}`;
+            document.getElementById('client-kpi-q4').textContent = `¥${grandQ4.toLocaleString()}`;
+            document.getElementById('client-kpi-annual').textContent = `¥${grandTotal.toLocaleString()}`;
+
+            if (clientList.length > 0 && grandTotal > 0) {
+                const top = clientList[0];
+                const share = Math.round((top.total / grandTotal) * 100);
+                document.getElementById('client-kpi-top-share').textContent = `最大: ${top.clientName} (${share}%)`;
+            } else {
+                document.getElementById('client-kpi-top-share').textContent = '最大シェア: -';
+            }
+
+            const tbody = document.getElementById('client-table-body');
+            const tfoot = document.getElementById('client-table-foot');
+
+            if (clientList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400 font-semibold">条件に一致するクライアント売上データがありません</td></tr>`;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            tbody.innerHTML = clientList.map((c, idx) => {
+                const avgProfit = c.total > 0
+                    ? (c.weightedProfitSum / c.total).toFixed(1)
+                    : (c.projectIds.size > 0 ? (c.simpleProfitSum / c.projectIds.size).toFixed(1) : '0.0');
+                const sharePct = grandTotal > 0 ? Math.round((c.total / grandTotal) * 100) : 0;
+                const encodedKey = encodeURIComponent(c.clientName);
+
+                return `
+                    <tr onclick="openClientDetailsModal(decodeURIComponent('${encodedKey}'))" class="hover:bg-indigo-50/40 transition cursor-pointer group">
+                        <td class="p-3 sm:p-4 text-center font-bold text-slate-400">${idx + 1}</td>
+                        <td class="p-3 sm:p-4">
+                            <div class="flex items-center space-x-2">
+                                <span class="font-bold text-indigo-700 group-hover:text-indigo-900 group-hover:underline underline-offset-2">${escapeHtml(c.clientName)}</span>
+                                <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 group-hover:text-indigo-500 transition"></i>
+                            </div>
+                            <div class="w-full max-w-[180px] bg-slate-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
+                                <div class="bg-indigo-500 h-full rounded-full" style="width: ${Math.min(sharePct, 100)}%"></div>
+                            </div>
+                        </td>
+                        <td class="p-3 sm:p-4 text-center">
+                            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold text-xs">${c.projectIds.size}件</span>
+                        </td>
+                        <td class="p-3 sm:p-4 text-right font-semibold ${c.Q1 > 0 ? 'text-slate-800' : 'text-slate-300'}">¥${c.Q1.toLocaleString()}</td>
+                        <td class="p-3 sm:p-4 text-right font-semibold ${c.Q2 > 0 ? 'text-slate-800' : 'text-slate-300'}">¥${c.Q2.toLocaleString()}</td>
+                        <td class="p-3 sm:p-4 text-right font-semibold ${c.Q3 > 0 ? 'text-slate-800' : 'text-slate-300'}">¥${c.Q3.toLocaleString()}</td>
+                        <td class="p-3 sm:p-4 text-right font-semibold ${c.Q4 > 0 ? 'text-slate-800' : 'text-slate-300'}">¥${c.Q4.toLocaleString()}</td>
+                        <td class="p-3 sm:p-4 text-right bg-indigo-50/30">
+                            <div class="font-black text-indigo-950">¥${c.total.toLocaleString()}</div>
+                            <div class="text-[10px] font-semibold text-indigo-500">構成比 ${sharePct}%</div>
+                        </td>
+                        <td class="p-3 sm:p-4 text-center font-bold text-emerald-600">${avgProfit}%</td>
+                    </tr>
+                `;
+            }).join('');
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="2" class="p-3 sm:p-4 text-right">全クライアント 合計</td>
+                    <td class="p-3 sm:p-4 text-center">${uniqueProjects.size}件</td>
+                    <td class="p-3 sm:p-4 text-right">¥${grandQ1.toLocaleString()}</td>
+                    <td class="p-3 sm:p-4 text-right">¥${grandQ2.toLocaleString()}</td>
+                    <td class="p-3 sm:p-4 text-right">¥${grandQ3.toLocaleString()}</td>
+                    <td class="p-3 sm:p-4 text-right">¥${grandQ4.toLocaleString()}</td>
+                    <td class="p-3 sm:p-4 text-right bg-indigo-100/60 text-indigo-950 text-base font-black">¥${grandTotal.toLocaleString()}</td>
+                    <td class="p-3 sm:p-4"></td>
+                </tr>
+            `;
+        }
+
+        function openClientDetailsModal(clientName) {
+            if (!cachedClientMap[clientName]) buildClientAggregation();
+            const c = cachedClientMap[clientName];
+            if (!c) return;
+
+            const yearVal = document.getElementById('client-year-filter')?.value || 'all';
+            const rankVal = document.getElementById('client-rank-filter')?.value || 'ab';
+            const yearLabel = yearVal === 'all' ? '全期間（1月〜12月合算）' : `${yearVal}年（1月〜12月）`;
+            const rankLabel = rankVal === 'ab' ? 'A・B・完了ランク' : 'A・B・C・完了ランク';
+
+            document.getElementById('cd-modal-title').textContent = c.clientName;
+            document.getElementById('cd-modal-subtitle').textContent = `${yearLabel} ｜ ${rankLabel} ｜ 対象 ${c.projectIds.size}案件`;
+
+            document.getElementById('cd-q1').textContent = `¥${c.Q1.toLocaleString()}`;
+            document.getElementById('cd-q2').textContent = `¥${c.Q2.toLocaleString()}`;
+            document.getElementById('cd-q3').textContent = `¥${c.Q3.toLocaleString()}`;
+            document.getElementById('cd-q4').textContent = `¥${c.Q4.toLocaleString()}`;
+            document.getElementById('cd-total').textContent = `¥${c.total.toLocaleString()}`;
+
+            const avgProfit = c.total > 0
+                ? (c.weightedProfitSum / c.total).toFixed(1)
+                : (c.projectIds.size > 0 ? (c.simpleProfitSum / c.projectIds.size).toFixed(1) : '0.0');
+            document.getElementById('cd-avg-profit').textContent = `加重平均粗利率: ${avgProfit}%`;
+
+            const sortedEntries = [...c.entries].sort((a, b) => {
+                if (a.monthStr === '未設定') return 1;
+                if (b.monthStr === '未設定') return -1;
+                if (a.monthStr < b.monthStr) return -1;
+                if (a.monthStr > b.monthStr) return 1;
+                return b.amount - a.amount;
+            });
+
+            const tbody = document.getElementById('cd-table-body');
+            tbody.innerHTML = sortedEntries.map((e, idx) => {
+                const rankClass = e.rank === 'A' ? 'bg-rose-100 text-rose-700' : e.rank === 'B' ? 'bg-amber-100 text-amber-700' : e.rank === '完了' ? 'bg-teal-100 text-teal-800' : 'bg-blue-100 text-blue-700';
+                const formattedMonth = e.monthStr === '未設定' ? '未設定' : e.monthStr.replace('-', '年') + '月';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-3 text-center font-bold text-slate-400">${idx + 1}</td>
+                        <td class="p-3 font-semibold text-slate-600">${formattedMonth}</td>
+                        <td class="p-3 text-center">
+                            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-xs">${e.quarter}</span>
+                        </td>
+                        <td class="p-3">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-black ${rankClass}">${e.rank}</span>
+                                <span class="font-bold text-slate-800">${escapeHtml(e.projectName)}</span>
+                            </div>
+                        </td>
+                        <td class="p-3 text-slate-600 text-xs">${escapeHtml(e.sector)}</td>
+                        <td class="p-3 text-right font-extrabold text-slate-800">¥${e.amount.toLocaleString()}</td>
+                        <td class="p-3 text-center font-semibold text-emerald-600">${e.profitRate}%</td>
+                        <td class="p-3 text-right">
+                            <button onclick="closeClientDetailsModal(); openProjectModal('${e.projectId}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold transition">
+                                案件編集
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('cd-table-foot').innerHTML = `
+                <tr>
+                    <td colspan="5" class="p-3 text-right">クライアント 通期合計</td>
+                    <td class="p-3 text-right font-black text-indigo-700 text-base">¥${c.total.toLocaleString()}</td>
+                    <td class="p-3 text-center text-emerald-700">${avgProfit}%</td>
+                    <td class="p-3"></td>
+                </tr>
+            `;
+
+            document.getElementById('client-details-modal').classList.remove('hidden');
+        }
+
+        function closeClientDetailsModal() {
+            document.getElementById('client-details-modal').classList.add('hidden');
         }
 
         // ==========================================
         // 9. マップ描画 (昇格済物件の非表示連動)
         // ==========================================
+        function getDeterministicOffset(idStr) {
+            let hash = 0;
+            const s = String(idStr || '');
+            for (let i = 0; i < s.length; i++) {
+                hash = ((hash << 5) - hash) + s.charCodeAt(i);
+                hash |= 0;
+            }
+            const latOffset = ((hash % 100) / 100) * 0.008 - 0.004;
+            const lngOffset = (((hash >> 8) % 100) / 100) * 0.008 - 0.004;
+            return [latOffset, lngOffset];
+        }
+
         function getCoordinatesForAddress(address) {
             if (!address) return null;
             for (const [key, coords] of Object.entries(MUNICIPALITY_GEOCODE_MAP)) {
@@ -3001,13 +3506,14 @@
                 let lng = p.lng;
 
                 if (!lat || !lng) {
+                    const [dLat, dLng] = getDeterministicOffset(p.id);
                     const matched = getCoordinatesForAddress(p.address);
                     if (matched) {
-                        lat = matched[0] + (Math.random() * 0.01 - 0.005);
-                        lng = matched[1] + (Math.random() * 0.01 - 0.005);
+                        lat = matched[0] + dLat;
+                        lng = matched[1] + dLng;
                     } else {
-                        lat = 35.70 + (Math.random() * 0.1 - 0.05);
-                        lng = 139.40 + (Math.random() * 0.1 - 0.05);
+                        lat = 35.70 + dLat * 5;
+                        lng = 139.40 + dLng * 5;
                     }
                 }
 
@@ -3038,13 +3544,14 @@
                 let lng = pj.lng;
 
                 if (!lat || !lng) {
+                    const [dLat, dLng] = getDeterministicOffset(pj.id);
                     const matched = getCoordinatesForAddress(pj.address);
                     if (matched) {
-                        lat = matched[0] + (Math.random() * 0.01 - 0.005);
-                        lng = matched[1] + (Math.random() * 0.01 - 0.005);
+                        lat = matched[0] + dLat;
+                        lng = matched[1] + dLng;
                     } else {
-                        lat = 35.75 + (Math.random() * 0.1 - 0.05);
-                        lng = 139.45 + (Math.random() * 0.1 - 0.05);
+                        lat = 35.75 + dLat * 5;
+                        lng = 139.45 + dLng * 5;
                     }
                 }
 
@@ -3139,7 +3646,9 @@
                     closeBackupModal();
                     switchTab(currentTab);
                 } catch (err) {
-                    alert('ファイルの解析に失敗しました。正しいJSONファイルを選択してください。');
+                    showToast('ファイルの解析に失敗しました。正しいJSONファイルを選択してください。', 'error');
+                } finally {
+                    e.target.value = '';
                 }
             };
             reader.readAsText(file);
