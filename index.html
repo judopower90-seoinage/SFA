@@ -109,9 +109,14 @@
             <i class="fa-solid fa-building-circle-check text-indigo-400 text-xl"></i>
             <span class="font-bold text-lg tracking-wide">物件＆案件管理</span>
         </div>
-        <button onclick="toggleMobileSidebar()" class="p-2 text-slate-300 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg">
-            <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
-        </button>
+        <div class="flex items-center space-x-1">
+            <button onclick="refreshLatestCode()" title="最新のコードに更新" class="w-9 h-9 flex items-center justify-center text-slate-200 hover:text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg font-bold text-xl transition">
+                ↺
+            </button>
+            <button onclick="toggleMobileSidebar()" class="p-2 text-slate-300 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg">
+                <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+            </button>
+        </div>
     </div>
 
     <!-- モバイル背景オーバーレイ -->
@@ -122,9 +127,14 @@
         <!-- サイドバー (PC:固定, モバイル:ドロワー) -->
         <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-64 bg-slate-900 text-slate-300 z-50 flex flex-col justify-between transition-transform duration-300 transform -translate-x-full md:translate-x-0 shadow-xl md:shadow-none">
             <div>
-                <div class="p-5 border-b border-slate-800 hidden md:flex items-center space-x-3">
-                    <i class="fa-solid fa-building-circle-check text-indigo-400 text-2xl"></i>
-                    <h1 class="text-xl font-bold text-white tracking-wider">物件＆案件管理</h1>
+                <div class="p-5 border-b border-slate-800 hidden md:flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-building-circle-check text-indigo-400 text-2xl"></i>
+                        <h1 class="text-xl font-bold text-white tracking-wider">物件＆案件管理</h1>
+                    </div>
+                    <button onclick="refreshLatestCode()" title="キャッシュをクリアして最新のコードに更新" class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white font-bold text-lg transition shadow-sm shrink-0">
+                        ↺
+                    </button>
                 </div>
                 
                 <nav class="p-3 space-y-1 mt-2">
@@ -194,6 +204,10 @@
                         <p class="text-xs sm:text-sm text-slate-500">年間・四半期目標の達成度と工事ガントチャート</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="refreshLatestCode()" title="キャッシュをクリアして最新のコードに更新" class="flex items-center justify-center space-x-1 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-sm font-bold shadow-sm transition">
+                            <span class="text-base leading-none">↺</span>
+                            <span>更新</span>
+                        </button>
                         <button onclick="switchTab('client')" class="flex-1 sm:flex-none flex items-center justify-center space-x-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-semibold shadow-sm transition">
                             <i class="fa-solid fa-building-user"></i>
                             <span>クライアント別売上</span>
@@ -1502,6 +1516,7 @@
         let sectorChartInstance = null;
         let leafletMap = null;
         let mapMarkers = [];
+        let cachedClientMap = {};
         let pendingConfirmAction = null;
         let toastTimer = null;
 
@@ -3467,7 +3482,10 @@
                         <div class="font-bold text-slate-800 text-sm">${p.flagged ? '🚩 ' : ''}${escapeHtml(p.name)}</div>
                         <div>種別: ${escapeHtml(p.type || '-')} / ランク: ${escapeHtml(p.rank)}</div>
                         <div class="text-slate-500">${escapeHtml(p.address || '住所未設定')}</div>
-                        <button onclick="openPropertyModal('${p.id}')" class="w-full mt-1 py-1 bg-indigo-600 text-white rounded font-semibold">詳細・編集</button>
+                        <div class="flex gap-1.5 pt-1">
+                            <button onclick="openPropertyModal('${p.id}')" class="flex-1 py-1.5 bg-indigo-600 text-white rounded font-semibold">詳細・編集</button>
+                            <a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-semibold flex items-center" title="Googleマップで開く"><i class="fa-solid fa-up-right-from-square"></i></a>
+                        </div>
                     </div>
                 `);
 
@@ -3497,7 +3515,10 @@
                         <div>発注者: ${escapeHtml(pj.clientName || '-')} / ランク: ${escapeHtml(pj.rank)}</div>
                         <div class="text-slate-500">${escapeHtml(pj.address || '住所未設定')}</div>
                         <div class="font-extrabold text-slate-800">¥${(Number(pj.amount)||0).toLocaleString()}</div>
-                        <button onclick="openProjectModal('${pj.id}')" class="w-full mt-1 py-1 bg-emerald-600 text-white rounded font-semibold">詳細・編集</button>
+                        <div class="flex gap-1.5 pt-1">
+                            <button onclick="openProjectModal('${pj.id}')" class="flex-1 py-1.5 bg-emerald-600 text-white rounded font-semibold">詳細・編集</button>
+                            <a href="https://www.google.com/maps/search/?api=1&query=${pj.lat},${pj.lng}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-semibold flex items-center" title="Googleマップで開く"><i class="fa-solid fa-up-right-from-square"></i></a>
+                        </div>
                     </div>
                 `);
 
@@ -3527,9 +3548,28 @@
 
             if (!leafletMap) {
                 leafletMap = L.map('map-container').setView([35.75, 139.40], 10);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+                const googleRoadLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&hl=ja&x={x}&y={y}&z={z}', {
+                    maxZoom: 20,
+                    attribution: '&copy; Google Maps'
+                });
+                const googleHybridLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&hl=ja&x={x}&y={y}&z={z}', {
+                    maxZoom: 20,
+                    attribution: '&copy; Google Maps'
+                });
+                const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
                     attribution: '&copy; OpenStreetMap contributors'
-                }).addTo(leafletMap);
+                });
+
+                // Googleマップ（標準）を初期表示レイヤーに設定
+                googleRoadLayer.addTo(leafletMap);
+
+                L.control.layers({
+                    'Google マップ (標準)': googleRoadLayer,
+                    'Google 航空写真': googleHybridLayer,
+                    'OpenStreetMap': osmLayer
+                }, null, { position: 'topright' }).addTo(leafletMap);
             }
 
             setTimeout(() => leafletMap.invalidateSize(), 200);
@@ -3587,6 +3627,28 @@
                     statusEl.textContent = '';
                     statusEl.classList.add('hidden');
                 }
+            }
+        }
+
+        function updateClientYearOptions() {
+            const select = document.getElementById('client-year-filter');
+            if (!select) return;
+            const currentVal = select.value || 'all';
+            const yearSet = new Set();
+
+            projects.forEach(p => {
+                if (p.rank === '没') return;
+                getProjectRecognitions(p).forEach(r => {
+                    if (r.year && r.year !== '未設定') yearSet.add(r.year);
+                });
+            });
+
+            const sortedYears = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+            select.innerHTML = `<option value="all">すべての年 (1〜12月合算)</option>` +
+                sortedYears.map(y => `<option value="${y}">${y}年 (1〜12月)</option>`).join('');
+
+            if (currentVal === 'all' || yearSet.has(currentVal)) {
+                select.value = currentVal;
             }
         }
 
@@ -3834,142 +3896,6 @@
         }
 
         // ==========================================
-        // 9. マップ描画 (昇格済物件の非表示連動)
-        // ==========================================
-        function getDeterministicOffset(idStr) {
-            let hash = 0;
-            const s = String(idStr || '');
-            for (let i = 0; i < s.length; i++) {
-                hash = ((hash << 5) - hash) + s.charCodeAt(i);
-                hash |= 0;
-            }
-            const latOffset = ((hash % 100) / 100) * 0.008 - 0.004;
-            const lngOffset = (((hash >> 8) % 100) / 100) * 0.008 - 0.004;
-            return [latOffset, lngOffset];
-        }
-
-        function getCoordinatesForAddress(address) {
-            if (!address) return null;
-            for (const [key, coords] of Object.entries(MUNICIPALITY_GEOCODE_MAP)) {
-                if (address.includes(key)) return coords;
-            }
-            return null;
-        }
-
-        function renderMap() {
-            const mapContainer = document.getElementById('map-container');
-            if (!mapContainer) return;
-
-            if (!leafletMap) {
-                leafletMap = L.map('map-container').setView([35.75, 139.40], 10);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; OpenStreetMap contributors'
-                }).addTo(leafletMap);
-            }
-
-            setTimeout(() => leafletMap.invalidateSize(), 200);
-
-            mapMarkers.forEach(m => leafletMap.removeLayer(m));
-            mapMarkers = [];
-
-            const flagIcon = L.divIcon({
-                html: `<div class="flex items-center justify-center w-8 h-8 bg-blue-600 text-white rounded-full shadow-lg border-2 border-white"><i class="fa-solid fa-flag text-sm"></i></div>`,
-                className: '',
-                iconSize: [32, 32],
-                iconAnchor: [16, 16]
-            });
-
-            const starIcon = L.divIcon({
-                html: `<div class="flex items-center justify-center w-8 h-8 bg-amber-500 text-white rounded-full shadow-lg border-2 border-white"><i class="fa-solid fa-star text-sm"></i></div>`,
-                className: '',
-                iconSize: [32, 32],
-                iconAnchor: [16, 16]
-            });
-
-            const bounds = [];
-
-            properties.filter(p => !p.promoted).forEach(p => {
-                let lat = p.lat;
-                let lng = p.lng;
-
-                if (!lat || !lng) {
-                    const [dLat, dLng] = getDeterministicOffset(p.id);
-                    const matched = getCoordinatesForAddress(p.address);
-                    if (matched) {
-                        lat = matched[0] + dLat;
-                        lng = matched[1] + dLng;
-                    } else {
-                        lat = 35.70 + dLat * 5;
-                        lng = 139.40 + dLng * 5;
-                    }
-                }
-
-                const marker = L.marker([lat, lng], { icon: flagIcon, draggable: true }).addTo(leafletMap);
-                bounds.push([lat, lng]);
-
-                marker.bindPopup(`
-                    <div class="space-y-2 text-xs">
-                        <div class="font-bold text-slate-800 text-sm">${p.flagged ? '🚩 ' : ''}${escapeHtml(p.name)}</div>
-                        <div>種別: ${escapeHtml(p.type || '-')} / ランク: ${p.rank}</div>
-                        <div class="text-slate-500">${escapeHtml(p.address || '')}</div>
-                        <button onclick="openPropertyModal('${p.id}')" class="w-full mt-1 py-1 bg-indigo-600 text-white rounded font-semibold">詳細・編集</button>
-                    </div>
-                `);
-
-                marker.on('dragend', function(e) {
-                    const pos = e.target.getLatLng();
-                    p.lat = pos.lat;
-                    p.lng = pos.lng;
-                    saveData();
-                });
-
-                mapMarkers.push(marker);
-            });
-
-            projects.forEach(pj => {
-                let lat = pj.lat;
-                let lng = pj.lng;
-
-                if (!lat || !lng) {
-                    const [dLat, dLng] = getDeterministicOffset(pj.id);
-                    const matched = getCoordinatesForAddress(pj.address);
-                    if (matched) {
-                        lat = matched[0] + dLat;
-                        lng = matched[1] + dLng;
-                    } else {
-                        lat = 35.75 + dLat * 5;
-                        lng = 139.45 + dLng * 5;
-                    }
-                }
-
-                const marker = L.marker([lat, lng], { icon: starIcon, draggable: true }).addTo(leafletMap);
-                bounds.push([lat, lng]);
-
-                marker.bindPopup(`
-                    <div class="space-y-2 text-xs">
-                        <div class="font-bold text-slate-800 text-sm">${pj.flagged ? '🚩 ' : ''}⭐ ${escapeHtml(pj.projectName)}</div>
-                        <div>発注者: ${escapeHtml(pj.clientName || '-')}</div>
-                        <div class="font-extrabold text-slate-800">¥${(Number(pj.amount)||0).toLocaleString()}</div>
-                        <button onclick="openProjectModal('${pj.id}')" class="w-full mt-1 py-1 bg-emerald-600 text-white rounded font-semibold">詳細・編集</button>
-                    </div>
-                `);
-
-                marker.on('dragend', function(e) {
-                    const pos = e.target.getLatLng();
-                    pj.lat = pos.lat;
-                    pj.lng = pos.lng;
-                    saveData();
-                });
-
-                mapMarkers.push(marker);
-            });
-
-            if (bounds.length > 0) {
-                leafletMap.fitBounds(bounds, { padding: [40, 40] });
-            }
-        }
-
-        // ==========================================
         // 10. バックアップ / エクスポート / インポート
         // ==========================================
         function openBackupModal() {
@@ -4056,6 +3982,35 @@
             }
         }
 
+        // キャッシュを破棄して最新のコードに更新する関数
+        async function refreshLatestCode() {
+            try {
+                saveData();
+                showToast('↺ キャッシュをクリアして最新のコードに更新しています...');
+
+                if ('serviceWorker' in navigator) {
+                    const registrations = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(registrations.map(reg => reg.unregister()));
+                }
+                if ('caches' in window) {
+                    const cacheNames = await caches.keys();
+                    await Promise.all(cacheNames.map(name => caches.delete(name)));
+                }
+
+                const proto = window.location.protocol;
+                if (window.self === window.top && (proto === 'http:' || proto === 'https:')) {
+                    await fetch(window.location.pathname, { cache: 'reload' }).catch(() => {});
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('_v', Date.now().toString());
+                    window.location.replace(url.toString());
+                } else {
+                    window.location.reload();
+                }
+            } catch (err) {
+                window.location.reload();
+            }
+        }
+
         function escapeHtml(str) {
             if (!str) return '';
             return String(str)
@@ -4070,6 +4025,14 @@
         // 11. 初期化
         // ==========================================
         window.onload = function() {
+            // 更新用クエリパラメータ(_v)が付いている場合はURL表示をクリーンに戻す
+            if (window.self === window.top && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+                const url = new URL(window.location.href);
+                if (url.searchParams.has('_v')) {
+                    url.searchParams.delete('_v');
+                    window.history.replaceState(null, '', url.toString());
+                }
+            }
             loadData();
             switchTab('dashboard');
         };
