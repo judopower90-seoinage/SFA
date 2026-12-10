@@ -622,9 +622,10 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-bold text-slate-800">物件＆案件 マップ</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">位置情報の視覚的把握とドラッグによる位置精度の補正 (昇格済物件は案件ピンのみ表示)</p>
+                        <p class="text-xs sm:text-sm text-slate-500">住所から位置情報を自動取得・ドラッグによる微調整に対応 (昇格済物件および「没」案件は非表示)</p>
+                        <div id="map-geocode-status" class="text-xs text-indigo-600 font-semibold mt-1 hidden"></div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm">
                         <span class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full font-semibold border border-blue-200">
                             <i class="fa-solid fa-flag text-blue-600"></i>
                             <span>物件開発 (旗)</span>
@@ -633,6 +634,10 @@
                             <i class="fa-solid fa-star text-amber-500"></i>
                             <span>案件進捗 (星)</span>
                         </span>
+                        <button onclick="regeocodeAllMapItems()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-semibold shadow-sm transition" title="登録住所からすべてのピン位置を再取得します">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            <span>住所から位置を再取得</span>
+                        </button>
                     </div>
                 </div>
 
@@ -2487,6 +2492,10 @@
                 startDate: '',
                 endDate: '',
                 address: p.address || '',
+                lat: p.lat || null,
+                lng: p.lng || null,
+                geocodedAddress: p.geocodedAddress || '',
+                manualPin: !!p.manualPin,
                 rank: p.rank || 'A',
                 flagged: !!p.flagged,
                 paymentDates: [],
@@ -2669,7 +2678,13 @@
             const prop = properties.find(pr => pr.id === propId);
             if (pj && prop) {
                 pj.propertyId = propId;
-                pj.address = prop.address || pj.address;
+                if (prop.address) {
+                    pj.address = prop.address;
+                    pj.lat = prop.lat || null;
+                    pj.lng = prop.lng || null;
+                    pj.geocodedAddress = prop.geocodedAddress || '';
+                    pj.manualPin = !!prop.manualPin;
+                }
                 prop.promoted = true;
                 prop.linkedProjectId = pjId;
 
@@ -2697,6 +2712,10 @@
                 application: row.querySelector('.t-app').value
             })).filter(t => t.name.trim() !== '');
 
+            const existingProp = id ? properties.find(p => p.id === id) : null;
+            const newAddress = document.getElementById('pf-address').value.trim();
+            const addressChanged = !existingProp || (existingProp.address || '').trim() !== newAddress;
+
             const propData = {
                 id: id || ('prop-' + Date.now()),
                 flagged: document.getElementById('pf-flagged').checked,
@@ -2706,20 +2725,31 @@
                 type: document.getElementById('pf-type').value,
                 consent: document.getElementById('pf-consent').value,
                 zone: document.getElementById('pf-zone').value,
-                address: document.getElementById('pf-address').value,
+                address: newAddress,
                 chiban: document.getElementById('pf-chiban').value,
                 area: parseFloat(document.getElementById('pf-area').value) || null,
                 buildingArea: parseFloat(document.getElementById('pf-buildingArea').value) || null,
                 landowners: document.getElementById('pf-landowners').value.split(',').map(s => s.trim()).filter(Boolean),
                 visits: visits,
                 tenants: tenants,
-                promoted: id ? (properties.find(p => p.id === id)?.promoted || false) : false,
-                createdAt: id ? (properties.find(p => p.id === id)?.createdAt || new Date().toISOString()) : new Date().toISOString()
+                promoted: existingProp ? (existingProp.promoted || false) : false,
+                createdAt: existingProp ? (existingProp.createdAt || new Date().toISOString()) : new Date().toISOString()
             };
 
+            if (addressChanged) {
+                propData.lat = null;
+                propData.lng = null;
+                propData.geocodedAddress = '';
+                propData.manualPin = false;
+            }
+
+            let savedTarget = propData;
             if (id) {
                 const idx = properties.findIndex(p => p.id === id);
-                if (idx !== -1) properties[idx] = { ...properties[idx], ...propData };
+                if (idx !== -1) {
+                    properties[idx] = { ...properties[idx], ...propData };
+                    savedTarget = properties[idx];
+                }
             } else {
                 properties.unshift(propData);
             }
@@ -2728,6 +2758,10 @@
             closePropertyModal();
             renderProperties();
             if (currentTab === 'dashboard') renderDashboard();
+            if (currentTab === 'map') renderMap();
+            else if (newAddress && (addressChanged || !savedTarget.lat || !savedTarget.lng)) {
+                syncItemCoordinates(savedTarget);
+            }
             showToast('物件情報を保存しました');
         }
 
@@ -3136,9 +3170,25 @@
                 }
             }
 
+            const existingProj = id ? projects.find(p => p.id === id) : null;
+            const trimmedAddress = (projData.address || '').trim();
+            projData.address = trimmedAddress;
+            const addressChanged = !existingProj || (existingProj.address || '').trim() !== trimmedAddress;
+
+            if (addressChanged) {
+                projData.lat = null;
+                projData.lng = null;
+                projData.geocodedAddress = '';
+                projData.manualPin = false;
+            }
+
+            let savedProjTarget = projData;
             if (id) {
                 const idx = projects.findIndex(p => p.id === id);
-                if (idx !== -1) projects[idx] = { ...projects[idx], ...projData };
+                if (idx !== -1) {
+                    projects[idx] = { ...projects[idx], ...projData };
+                    savedProjTarget = projects[idx];
+                }
             } else {
                 projects.unshift(projData);
             }
@@ -3149,6 +3199,10 @@
             renderProperties();
             if (currentTab === 'dashboard') renderDashboard();
             if (currentTab === 'client') renderClients();
+            if (currentTab === 'map') renderMap();
+            else if (trimmedAddress && (addressChanged || !savedProjTarget.lat || !savedProjTarget.lng)) {
+                syncItemCoordinates(savedProjTarget);
+            }
             showToast('工事案件を保存しました');
         }
 
@@ -3176,30 +3230,363 @@
         }
 
         // ==========================================
-        // 8.5 クライアント（テナント）別売上集計・詳細モーダル
+        // 9. マップ描画 (昇格済物件・没案件の非表示 & 住所ジオコーディング)
         // ==========================================
-        let cachedClientMap = {};
+        let mapRenderToken = 0;
+        const geocodeMemoryCache = {};
 
-        function updateClientYearOptions() {
-            const select = document.getElementById('client-year-filter');
-            if (!select) return;
-            const currentVal = select.value || 'all';
-            const yearsSet = new Set();
+        // 全角数字・ハイフン・括弧などを正規化
+        function normalizeJapaneseAddress(raw) {
+            if (!raw) return '';
+            return String(raw)
+                .trim()
+                .replace(/〒\s*\d{3}[-ー－]\d{4}\s*/g, '')
+                .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+                .replace(/[Ａ-Ｚａ-ｚ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+                .replace(/[－ー―‐﹣]/g, '-')
+                .replace(/（[^）]*）|\([^)]*\)/g, ' ')
+                .replace(/　+/g, ' ')
+                .trim();
+        }
 
-            projects.filter(p => p.rank !== '没').forEach(p => {
-                getProjectRecognitions(p).forEach(rec => {
-                    if (rec.year && rec.year !== '未設定') yearsSet.add(rec.year);
-                });
+        // 比較スコア用に漢数字の丁目表記などをアラビア数字へ寄せる
+        function normalizeForAddressMatch(str) {
+            if (!str) return '';
+            const kanjiDigits = { '一': '1', '二': '2', '三': '3', '四': '4', '五': '5', '六': '6', '七': '7', '八': '8', '九': '9' };
+            return normalizeJapaneseAddress(str)
+                .replace(/十([一二三四五六七八九])/g, (_, d) => '1' + kanjiDigits[d])
+                .replace(/([二三四五六七八九])十([一二三四五六七八九])/g, (_, t, d) => kanjiDigits[t] + kanjiDigits[d])
+                .replace(/([二三四五六七八九])十/g, (_, t) => kanjiDigits[t] + '0')
+                .replace(/十/g, '10')
+                .replace(/[一二三四五六七八九]/g, ch => kanjiDigits[ch] || ch)
+                .replace(/(丁目|番地|番|号|-|\s)/g, '');
+        }
+
+        // 国土地理院 住所検索APIの結果から入力住所に最も一致する候補を選出
+        function pickBestGsiFeature(features, originalQuery) {
+            if (!Array.isArray(features) || features.length === 0) return null;
+            const prefMatch = originalQuery.match(/^(北海道|東京都|(?:京都|大阪)府|.{2,3}県)/);
+            const expectedPref = prefMatch ? prefMatch[1] : null;
+            const cityMatch = originalQuery.replace(expectedPref || '', '').match(/^([^0-9\-\s]+?[市区町村郡])/);
+            const expectedCity = cityMatch ? cityMatch[1] : null;
+            const normInput = normalizeForAddressMatch(originalQuery);
+
+            let candidates = features;
+            if (expectedPref) {
+                const prefFiltered = features.filter(f => (f.properties?.title || '').startsWith(expectedPref));
+                if (prefFiltered.length > 0) candidates = prefFiltered;
+            }
+
+            let best = null;
+            let bestScore = -1;
+
+            for (const f of candidates) {
+                const title = f.properties?.title || '';
+                const coords = f.geometry?.coordinates;
+                if (!Array.isArray(coords) || coords.length < 2) continue;
+
+                let score = 0;
+                if (expectedPref && title.startsWith(expectedPref)) score += 200;
+                if (expectedCity && title.includes(expectedCity)) score += 120;
+
+                const normTitle = normalizeForAddressMatch(title);
+                let commonPrefix = 0;
+                const maxLen = Math.min(normInput.length, normTitle.length);
+                while (commonPrefix < maxLen && normInput[commonPrefix] === normTitle[commonPrefix]) {
+                    commonPrefix++;
+                }
+                score += commonPrefix * 10;
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = f;
+                }
+            }
+            return best;
+        }
+
+        // 住所文字列から緯度・経度を取得（国土地理院API ➔ Nominatim ➔ 自治体辞書フォールバック）
+        async function geocodeAddress(rawAddress) {
+            const norm = normalizeJapaneseAddress(rawAddress);
+            if (!norm) return null;
+            if (geocodeMemoryCache[norm]) return geocodeMemoryCache[norm];
+
+            // 段階的に詳細度を落とした検索クエリ候補を生成（建物名や未登録枝番によるヒット漏れ防止）
+            const queryVariants = [];
+            const pushUnique = (q) => {
+                const v = (q || '').trim().replace(/[-]+$/, '').trim();
+                if (v && v.length >= 2 && !queryVariants.includes(v)) queryVariants.push(v);
+            };
+
+            pushUnique(norm);
+            const withoutBuilding = norm.split(/\s+/)[0];
+            pushUnique(withoutBuilding);
+            pushUnique(withoutBuilding.replace(/(\d+)丁目(\d+)番(\d+)号?/, '$1-$2-$3'));
+            pushUnique(withoutBuilding.replace(/(\d+)丁目(\d+)番?.*/, '$1丁目$2'));
+            pushUnique(withoutBuilding.replace(/(\d+)丁目.*/, '$1丁目'));
+            pushUnique(withoutBuilding.replace(/[-0-9]+$/, ''));
+            const muniOnly = withoutBuilding.match(/^(?:北海道|東京都|(?:京都|大阪)府|.{2,3}県)?[^0-9\-\s]+?[市区町村]/);
+            if (muniOnly) pushUnique(muniOnly[0]);
+
+            // 1. 国土地理院 住所検索API (CORS対応・APIキー不要・高精度)
+            for (const q of queryVariants) {
+                try {
+                    const res = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const best = pickBestGsiFeature(data, withoutBuilding);
+                        if (best && best.geometry && Array.isArray(best.geometry.coordinates)) {
+                            const result = {
+                                lat: Number(best.geometry.coordinates[1]),
+                                lng: Number(best.geometry.coordinates[0])
+                            };
+                            if (!isNaN(result.lat) && !isNaN(result.lng)) {
+                                geocodeMemoryCache[norm] = result;
+                                return result;
+                            }
+                        }
+                    }
+                } catch (err) {
+                    // ネットワークエラー時は次のフォールバックへ
+                }
+            }
+
+            // 2. OpenStreetMap Nominatim フォールバック
+            try {
+                const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=jp&limit=1&q=${encodeURIComponent(withoutBuilding)}`;
+                const res = await fetch(nomUrl);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0 && data[0].lat && data[0].lon) {
+                        const result = { lat: Number(data[0].lat), lng: Number(data[0].lon) };
+                        geocodeMemoryCache[norm] = result;
+                        return result;
+                    }
+                }
+            } catch (err) {
+                // オフライン時は内蔵辞書へ
+            }
+
+            // 3. オフライン時用の自治体辞書フォールバック
+            for (const [key, coords] of Object.entries(MUNICIPALITY_GEOCODE_MAP)) {
+                if (norm.includes(key)) {
+                    const result = { lat: coords[0], lng: coords[1] };
+                    geocodeMemoryCache[norm] = result;
+                    return result;
+                }
+            }
+
+            return null;
+        }
+
+        // 単一アイテムの座標をバックグラウンド更新
+        async function syncItemCoordinates(item) {
+            if (!item || !item.address || !item.address.trim() || item.manualPin) return false;
+            const addr = item.address.trim();
+            const coords = await geocodeAddress(addr);
+            if (coords) {
+                item.lat = coords.lat;
+                item.lng = coords.lng;
+                item.geocodedAddress = addr;
+                saveData();
+                return true;
+            }
+            return false;
+        }
+
+        // 手動ボタン: 全物件・案件のピン位置を住所から再取得
+        async function regeocodeAllMapItems() {
+            const statusEl = document.getElementById('map-geocode-status');
+            if (statusEl) {
+                statusEl.textContent = 'すべての登録住所から座標を再取得しています...';
+                statusEl.classList.remove('hidden');
+            }
+
+            const targets = [
+                ...properties.filter(p => !p.promoted && p.address && p.address.trim()),
+                ...projects.filter(pj => pj.rank !== '没' && pj.address && pj.address.trim())
+            ];
+
+            targets.forEach(item => {
+                item.manualPin = false;
+                item.geocodedAddress = '';
             });
 
-            const sortedYears = Array.from(yearsSet).sort();
-            select.innerHTML = `<option value="all">すべての年 (1〜12月合算)</option>` +
-                sortedYears.map(y => `<option value="${y}">${y}年 (1月〜12月)</option>`).join('');
+            await renderMap(true);
+            showToast('住所からマップの位置情報を再取得しました');
+        }
 
-            if (currentVal === 'all' || sortedYears.includes(currentVal)) {
-                select.value = currentVal;
-            } else {
-                select.value = 'all';
+        // 完全に同一座標のピンが重なってクリックできなくなるのを防ぐ微小オフセット(約15m)
+        function applyCoincidentOffset(lat, lng, usedCoords) {
+            let duplicateCount = 0;
+            for (const c of usedCoords) {
+                if (Math.abs(c[0] - lat) < 0.00005 && Math.abs(c[1] - lng) < 0.00005) {
+                    duplicateCount++;
+                }
+            }
+            usedCoords.push([lat, lng]);
+            if (duplicateCount === 0) return [lat, lng];
+
+            const angle = (duplicateCount * 60) * (Math.PI / 180);
+            const radius = 0.00016 * Math.ceil(duplicateCount / 6);
+            return [lat + Math.sin(angle) * radius, lng + Math.cos(angle) * radius];
+        }
+
+        function drawMapMarkers(visibleProperties, visibleProjects, fitToMarkers = true) {
+            if (!leafletMap) return;
+
+            mapMarkers.forEach(m => leafletMap.removeLayer(m));
+            mapMarkers = [];
+
+            const flagIcon = L.divIcon({
+                html: `<div class="flex items-center justify-center w-8 h-8 bg-blue-600 text-white rounded-full shadow-lg border-2 border-white"><i class="fa-solid fa-flag text-sm"></i></div>`,
+                className: '',
+                iconSize: [32, 32],
+                iconAnchor: [16, 16]
+            });
+
+            const starIcon = L.divIcon({
+                html: `<div class="flex items-center justify-center w-8 h-8 bg-amber-500 text-white rounded-full shadow-lg border-2 border-white"><i class="fa-solid fa-star text-sm"></i></div>`,
+                className: '',
+                iconSize: [32, 32],
+                iconAnchor: [16, 16]
+            });
+
+            const bounds = [];
+            const usedCoords = [];
+
+            visibleProperties.forEach(p => {
+                if (!p.lat || !p.lng) return;
+                const [plotLat, plotLng] = applyCoincidentOffset(p.lat, p.lng, usedCoords);
+
+                const marker = L.marker([plotLat, plotLng], { icon: flagIcon, draggable: true }).addTo(leafletMap);
+                bounds.push([plotLat, plotLng]);
+
+                marker.bindPopup(`
+                    <div class="space-y-2 text-xs">
+                        <div class="font-bold text-slate-800 text-sm">${p.flagged ? '🚩 ' : ''}${escapeHtml(p.name)}</div>
+                        <div>種別: ${escapeHtml(p.type || '-')} / ランク: ${escapeHtml(p.rank)}</div>
+                        <div class="text-slate-500">${escapeHtml(p.address || '住所未設定')}</div>
+                        <button onclick="openPropertyModal('${p.id}')" class="w-full mt-1 py-1 bg-indigo-600 text-white rounded font-semibold">詳細・編集</button>
+                    </div>
+                `);
+
+                marker.on('dragend', function(e) {
+                    const pos = e.target.getLatLng();
+                    p.lat = pos.lat;
+                    p.lng = pos.lng;
+                    p.manualPin = true;
+                    p.geocodedAddress = (p.address || '').trim();
+                    saveData();
+                    showToast('ピンの位置を微調整して保存しました');
+                });
+
+                mapMarkers.push(marker);
+            });
+
+            visibleProjects.forEach(pj => {
+                if (!pj.lat || !pj.lng) return;
+                const [plotLat, plotLng] = applyCoincidentOffset(pj.lat, pj.lng, usedCoords);
+
+                const marker = L.marker([plotLat, plotLng], { icon: starIcon, draggable: true }).addTo(leafletMap);
+                bounds.push([plotLat, plotLng]);
+
+                marker.bindPopup(`
+                    <div class="space-y-2 text-xs">
+                        <div class="font-bold text-slate-800 text-sm">${pj.flagged ? '🚩 ' : ''}⭐ ${escapeHtml(pj.projectName)}</div>
+                        <div>発注者: ${escapeHtml(pj.clientName || '-')} / ランク: ${escapeHtml(pj.rank)}</div>
+                        <div class="text-slate-500">${escapeHtml(pj.address || '住所未設定')}</div>
+                        <div class="font-extrabold text-slate-800">¥${(Number(pj.amount)||0).toLocaleString()}</div>
+                        <button onclick="openProjectModal('${pj.id}')" class="w-full mt-1 py-1 bg-emerald-600 text-white rounded font-semibold">詳細・編集</button>
+                    </div>
+                `);
+
+                marker.on('dragend', function(e) {
+                    const pos = e.target.getLatLng();
+                    pj.lat = pos.lat;
+                    pj.lng = pos.lng;
+                    pj.manualPin = true;
+                    pj.geocodedAddress = (pj.address || '').trim();
+                    saveData();
+                    showToast('ピンの位置を微調整して保存しました');
+                });
+
+                mapMarkers.push(marker);
+            });
+
+            if (fitToMarkers && bounds.length > 0) {
+                leafletMap.fitBounds(bounds, { padding: [45, 45], maxZoom: 15 });
+            }
+        }
+
+        async function renderMap(forceRefit = true) {
+            const mapContainer = document.getElementById('map-container');
+            if (!mapContainer) return;
+
+            const currentToken = ++mapRenderToken;
+
+            if (!leafletMap) {
+                leafletMap = L.map('map-container').setView([35.75, 139.40], 10);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(leafletMap);
+            }
+
+            setTimeout(() => leafletMap.invalidateSize(), 200);
+
+            // 昇格済物件を除外 & 案件リストで「没」となっている案件はプロットしない
+            const visibleProperties = properties.filter(p => !p.promoted);
+            const visibleProjects = projects.filter(pj => pj.rank !== '没');
+
+            // まず既に座標があるアイテムを即座に描画
+            drawMapMarkers(visibleProperties, visibleProjects, forceRefit);
+
+            // 住所が設定されているが未ジオコーディング（または住所変更後）のアイテムを抽出
+            const needsGeocode = [...visibleProperties, ...visibleProjects].filter(item => {
+                const addr = (item.address || '').trim();
+                if (!addr || item.manualPin) return false;
+                return !item.lat || !item.lng || item.geocodedAddress !== addr;
+            });
+
+            const statusEl = document.getElementById('map-geocode-status');
+            const missingAddressCount = [...visibleProperties, ...visibleProjects].filter(item => !(item.address || '').trim() && (!item.lat || !item.lng)).length;
+
+            if (needsGeocode.length > 0) {
+                if (statusEl) {
+                    statusEl.textContent = `住所から正確な位置を取得中... (0 / ${needsGeocode.length}件)`;
+                    statusEl.classList.remove('hidden');
+                }
+
+                let completed = 0;
+                let updatedAny = false;
+                const batchSize = 4;
+
+                for (let i = 0; i < needsGeocode.length; i += batchSize) {
+                    if (currentToken !== mapRenderToken) return;
+                    const batch = needsGeocode.slice(i, i + batchSize);
+                    const results = await Promise.all(batch.map(item => syncItemCoordinates(item)));
+                    if (results.some(Boolean)) updatedAny = true;
+                    completed += batch.length;
+                    if (statusEl) {
+                        statusEl.textContent = `住所から正確な位置を取得中... (${Math.min(completed, needsGeocode.length)} / ${needsGeocode.length}件)`;
+                    }
+                }
+
+                if (currentToken !== mapRenderToken) return;
+
+                if (updatedAny) {
+                    drawMapMarkers(visibleProperties, visibleProjects, true);
+                }
+            }
+
+            if (statusEl) {
+                if (missingAddressCount > 0) {
+                    statusEl.textContent = `※住所未入力のためマップ未表示のデータが ${missingAddressCount} 件あります`;
+                    statusEl.classList.remove('hidden');
+                } else {
+                    statusEl.textContent = '';
+                    statusEl.classList.add('hidden');
+                }
             }
         }
 
