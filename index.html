@@ -105,9 +105,9 @@
 
     <!-- モバイル用トップヘッダーバー -->
     <div class="md:hidden flex items-center justify-between bg-slate-900 text-white p-3 sticky top-0 z-40 shadow-md">
-        <div class="flex items-center space-x-2">
-            <i class="fa-solid fa-building-circle-check text-indigo-400 text-xl"></i>
-            <span class="font-bold text-lg tracking-wide">物件＆案件管理</span>
+        <div class="flex items-center space-x-2 min-w-0">
+            <i class="fa-solid fa-building-circle-check text-indigo-400 text-xl shrink-0"></i>
+            <span class="font-bold text-lg tracking-tight whitespace-nowrap">物件＆案件管理</span>
         </div>
         <div class="flex items-center space-x-1">
             <button onclick="refreshLatestCode()" title="最新のコードに更新" class="w-9 h-9 flex items-center justify-center text-slate-200 hover:text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg font-bold text-xl transition">
@@ -127,10 +127,10 @@
         <!-- サイドバー (PC:固定, モバイル:ドロワー) -->
         <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-64 bg-slate-900 text-slate-300 z-50 flex flex-col justify-between transition-transform duration-300 transform -translate-x-full md:translate-x-0 shadow-xl md:shadow-none">
             <div>
-                <div class="p-5 border-b border-slate-800 hidden md:flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <i class="fa-solid fa-building-circle-check text-indigo-400 text-2xl"></i>
-                        <h1 class="text-xl font-bold text-white tracking-wider">物件＆案件管理</h1>
+                <div class="px-4 py-5 border-b border-slate-800 hidden md:flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-2.5 min-w-0">
+                        <i class="fa-solid fa-building-circle-check text-indigo-400 text-xl shrink-0"></i>
+                        <h1 class="text-lg font-bold text-white tracking-tight whitespace-nowrap">物件＆案件管理</h1>
                     </div>
                     <button onclick="refreshLatestCode()" title="キャッシュをクリアして最新のコードに更新" class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white font-bold text-lg transition shadow-sm shrink-0">
                         ↺
@@ -231,15 +231,17 @@
                 <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-5 sm:p-6 rounded-2xl shadow-md space-y-6">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
                         <div>
-                            <div class="flex items-center gap-3">
+                            <div class="flex flex-wrap items-center gap-2.5">
                                 <span class="text-xs font-semibold text-indigo-400 uppercase tracking-wider">ANNUAL TARGET</span>
+                                <select id="dash-target-year" onchange="onDashboardYearChange(this.value)" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                                </select>
                                 <button onclick="switchTab('client')" class="text-[11px] font-bold bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full transition flex items-center gap-1">
                                     <i class="fa-solid fa-building-user text-[10px]"></i>
                                     <span>クライアント別内訳を見る</span>
                                     <i class="fa-solid fa-arrow-right text-[10px]"></i>
                                 </button>
                             </div>
-                            <div class="text-xl sm:text-2xl font-black mt-1">今期 年間目標進捗</div>
+                            <div class="text-xl sm:text-2xl font-black mt-1" id="dash-annual-title">今期 年間目標進捗</div>
                         </div>
                         <div class="flex items-baseline space-x-3">
                             <div class="text-right">
@@ -1191,7 +1193,7 @@
                             <thead>
                                 <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
                                     <th class="p-3 text-center w-12">No.</th>
-                                    <th class="p-3 w-24">計上月</th>
+                                    <th class="p-3 w-28 whitespace-nowrap">計上月</th>
                                     <th class="p-3">工事案件名</th>
                                     <th class="p-3 text-right w-36">計上金額</th>
                                     <th class="p-3 text-center w-24">利益率</th>
@@ -1519,6 +1521,8 @@
         let cachedClientMap = {};
         let pendingConfirmAction = null;
         let toastTimer = null;
+        let selectedDashboardYear = String(new Date().getFullYear());
+        let clientYearInitialized = false;
 
         const RANK_ORDER = { 'A': 1, 'B': 2, 'C': 3, '完了': 4, '没': 5 };
 
@@ -1533,13 +1537,16 @@
                 project.salesRecognitions.forEach(sr => {
                     const amt = Number(sr.amount) || 0;
                     if (!sr.month || amt === 0) return;
-                    const parts = sr.month.split('-');
+                    const cleanMonth = String(sr.month).trim().replace(/\//g, '-');
+                    const parts = cleanMonth.split('-');
+                    if (parts.length < 2) return;
                     const year = parts[0];
                     const m = parseInt(parts[1], 10);
+                    if (isNaN(m) || m < 1 || m > 12) return;
                     const quarter = m <= 3 ? 'Q1' : m <= 6 ? 'Q2' : m <= 9 ? 'Q3' : 'Q4';
                     entries.push({
                         year,
-                        monthStr: sr.month,
+                        monthStr: `${year}-${String(m).padStart(2, '0')}`,
                         monthNum: m,
                         quarter,
                         amount: amt
@@ -1549,29 +1556,67 @@
                 const amt = Number(project.amount) || 0;
                 if (amt === 0) return entries;
                 const refDateStr = project.endDate || project.startDate || project.contractDate;
-                if (refDateStr && refDateStr.includes('-')) {
-                    const parts = refDateStr.trim().split('-');
-                    const year = parts[0];
-                    const m = parseInt(parts[1], 10) || 1;
-                    const quarter = m <= 3 ? 'Q1' : m <= 6 ? 'Q2' : m <= 9 ? 'Q3' : 'Q4';
-                    entries.push({
-                        year,
-                        monthStr: `${year}-${String(m).padStart(2, '0')}`,
-                        monthNum: m,
-                        quarter,
-                        amount: amt
-                    });
-                } else {
-                    entries.push({
-                        year: '未設定',
-                        monthStr: '未設定',
-                        monthNum: 1,
-                        quarter: 'Q1',
-                        amount: amt
-                    });
+                if (refDateStr) {
+                    const cleanDate = String(refDateStr).trim().replace(/\//g, '-');
+                    const parts = cleanDate.split('-');
+                    if (parts.length >= 2) {
+                        const year = parts[0];
+                        const m = parseInt(parts[1], 10);
+                        if (!isNaN(m) && m >= 1 && m <= 12) {
+                            const quarter = m <= 3 ? 'Q1' : m <= 6 ? 'Q2' : m <= 9 ? 'Q3' : 'Q4';
+                            entries.push({
+                                year,
+                                monthStr: `${year}-${String(m).padStart(2, '0')}`,
+                                monthNum: m,
+                                quarter,
+                                amount: amt
+                            });
+                            return entries;
+                        }
+                    }
                 }
+                entries.push({
+                    year: '未設定',
+                    monthStr: '未設定',
+                    monthNum: 1,
+                    quarter: 'Q1',
+                    amount: amt
+                });
             }
             return entries;
+        }
+
+        function updateDashboardYearOptions() {
+            const select = document.getElementById('dash-target-year');
+            if (!select) return;
+            const currentYear = String(new Date().getFullYear());
+            const yearSet = new Set([currentYear]);
+
+            projects.forEach(p => {
+                if (p.rank === '没') return;
+                getProjectRecognitions(p).forEach(r => {
+                    if (r.year && r.year !== '未設定') yearSet.add(r.year);
+                });
+            });
+
+            if (!yearSet.has(selectedDashboardYear)) {
+                selectedDashboardYear = currentYear;
+            }
+
+            const sortedYears = Array.from(yearSet).sort((a, b) => a.localeCompare(b));
+            select.innerHTML = sortedYears.map(y =>
+                `<option value="${y}" ${y === selectedDashboardYear ? 'selected' : ''}>${y}年${y === currentYear ? '（今期）' : ''}</option>`
+            ).join('');
+
+            const titleEl = document.getElementById('dash-annual-title');
+            if (titleEl) {
+                titleEl.textContent = `${selectedDashboardYear}年 年間目標進捗`;
+            }
+        }
+
+        function onDashboardYearChange(year) {
+            selectedDashboardYear = year;
+            renderDashboard();
         }
 
         // カスタム確認モーダル (confirm() 代替)
@@ -1677,15 +1722,16 @@
                 'Q3': 'Q3 (7月〜9月) 売上構成内訳',
                 'Q4': 'Q4 (10月〜12月) 売上構成内訳'
             };
-            document.getElementById('qd-modal-title').textContent = titleObj[quarter];
+            document.getElementById('qd-modal-title').textContent = `${selectedDashboardYear}年 ${titleObj[quarter]}`;
 
             const abActiveProjs = projects.filter(p => p.rank === 'A' || p.rank === 'B' || p.rank === '完了');
             const details = [];
 
             abActiveProjs.forEach(p => {
-                const rankBadgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-black ${p.rank === 'A' ? 'bg-rose-100 text-rose-700' : p.rank === 'B' ? 'bg-amber-100 text-amber-700' : 'bg-teal-100 text-teal-800'}">${p.rank}</span>`;
+                const rankBadgeHtml = `<span class="px-2 py-0.5 rounded text-[10px] font-black shrink-0 ${p.rank === 'A' ? 'bg-rose-100 text-rose-700' : p.rank === 'B' ? 'bg-amber-100 text-amber-700' : 'bg-teal-100 text-teal-800'}">${p.rank}</span>`;
                 getProjectRecognitions(p).forEach(rec => {
-                    if (rec.quarter === quarter) {
+                    // 対象年（今年）と四半期の両方が一致する売上のみを計上
+                    if (rec.year === selectedDashboardYear && rec.quarter === quarter) {
                         details.push({
                             month: rec.monthStr,
                             projectName: p.projectName,
@@ -1710,22 +1756,22 @@
             let totalAmount = 0;
 
             if (details.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-semibold">この四半期に計上されている案件はありません</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-semibold">${selectedDashboardYear}年のこの四半期に計上されている案件はありません</td></tr>`;
             } else {
                 tbody.innerHTML = details.map((d, idx) => {
                     totalAmount += d.amount;
                     return `
                         <tr class="hover:bg-slate-50 transition">
-                            <td class="p-3 text-center text-slate-400 font-bold">${idx + 1}</td>
-                            <td class="p-3 font-medium text-slate-600">${d.month === '未設定' ? '未設定' : d.month.replace('-', '年') + '月'}</td>
+                            <td class="p-3 text-center text-slate-400 font-bold whitespace-nowrap">${idx + 1}</td>
+                            <td class="p-3 font-medium text-slate-600 whitespace-nowrap">${d.month === '未設定' ? '未設定' : d.month.replace('-', '年') + '月'}</td>
                             <td class="p-3">
                                 <div class="flex items-center space-x-2">
                                     ${d.rankHtml}
                                     <span class="font-bold text-slate-800">${escapeHtml(d.projectName)}</span>
                                 </div>
                             </td>
-                            <td class="p-3 text-right font-extrabold text-slate-800">¥${d.amount.toLocaleString()}</td>
-                            <td class="p-3 text-center font-semibold text-emerald-600">${d.profitRate}%</td>
+                            <td class="p-3 text-right font-extrabold text-slate-800 whitespace-nowrap">¥${d.amount.toLocaleString()}</td>
+                            <td class="p-3 text-center font-semibold text-emerald-600 whitespace-nowrap">${d.profitRate}%</td>
                         </tr>
                     `;
                 }).join('');
@@ -1826,6 +1872,8 @@
         // 6. ダッシュボード レンダリング
         // ==========================================
         function renderDashboard() {
+            updateDashboardYearOptions();
+
             const activeProps = properties.filter(p => p.rank !== '没');
             const activeProjs = projects.filter(p => p.rank !== '没');
 
@@ -1862,7 +1910,10 @@
 
             abActiveProjs.forEach(p => {
                 getProjectRecognitions(p).forEach(rec => {
-                    qActuals[rec.quarter] += rec.amount;
+                    // 選択中の対象年（初期値：今年）に一致する売上のみ集計
+                    if (rec.year === selectedDashboardYear) {
+                        qActuals[rec.quarter] += rec.amount;
+                    }
                 });
             });
 
@@ -3633,8 +3684,9 @@
         function updateClientYearOptions() {
             const select = document.getElementById('client-year-filter');
             if (!select) return;
-            const currentVal = select.value || 'all';
-            const yearSet = new Set();
+            const currentYear = String(new Date().getFullYear());
+            const prevVal = select.value;
+            const yearSet = new Set([currentYear]);
 
             projects.forEach(p => {
                 if (p.rank === '没') return;
@@ -3644,11 +3696,16 @@
             });
 
             const sortedYears = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
-            select.innerHTML = `<option value="all">すべての年 (1〜12月合算)</option>` +
-                sortedYears.map(y => `<option value="${y}">${y}年 (1〜12月)</option>`).join('');
+            select.innerHTML = `<option value="all">すべての年 (全期間合算)</option>` +
+                sortedYears.map(y => `<option value="${y}">${y}年 (1〜12月)${y === currentYear ? ' [今期]' : ''}</option>`).join('');
 
-            if (currentVal === 'all' || yearSet.has(currentVal)) {
-                select.value = currentVal;
+            if (!clientYearInitialized) {
+                select.value = currentYear;
+                clientYearInitialized = true;
+            } else if (prevVal === 'all' || yearSet.has(prevVal)) {
+                select.value = prevVal;
+            } else {
+                select.value = currentYear;
             }
         }
 
